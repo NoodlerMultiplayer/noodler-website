@@ -7,536 +7,505 @@
 <meta name="description" content="Noodler is free, open-source multiplayer networking and dedicated servers for games. No CCU limits, no per-player fees. Host it anywhere.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,700;12..96,800&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Doto:ROND,wght@0..100,100..900&family=Geist:wght@400;500;600;700&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet">
 <style>
 :root{
-  --bg:#0e0c14; --surface:#17141f; --sunk:#12101a; --ink:#f7f4fb; --ink-2:#d9d3e4; --muted:#a49db6;
-  --line:#2a2535; --line-2:#3b3448;
-  --accent:#f5a524; --accent-ink:#f8bd55; --accent-soft:#2c2213;
-  --green:#3fcf94; --green-soft:#13261e; --blue:#80a2f7; --blue-soft:#18203a; --violet:#a98ff2; --violet-soft:#211b34;
-  --code-bg:#0a0910; --code-ink:#ece7f5; --code-dim:#8b84a0;
-  --radius:16px; --shadow:0 1px 2px rgba(0,0,0,.3),0 16px 40px -20px rgba(0,0,0,.7);
-  --glow:radial-gradient(60% 55% at 70% 0%,rgba(245,165,36,.16),transparent 70%),radial-gradient(45% 50% at 10% 20%,rgba(128,162,247,.10),transparent 70%);
-  color-scheme:dark;
-}
-:root[data-theme="light"]{
-  --bg:#fbf8f3; --surface:#ffffff; --sunk:#f4efe6; --ink:#1d1a26; --ink-2:#4a4558; --muted:#78718a;
-  --line:#ebe4d8; --line-2:#ddd4c4;
-  --accent:#f0a020; --accent-ink:#8a5200; --accent-soft:#fdf0d6;
-  --green:#1f9d6b; --green-soft:#e2f5ec; --blue:#3f6fe0; --blue-soft:#e6edfc; --violet:#7b5ad6; --violet-soft:#eee8fb;
-  --code-bg:#1d1a26; --shadow:0 1px 2px rgba(29,26,38,.04),0 8px 24px -12px rgba(29,26,38,.12);
-  --glow:radial-gradient(60% 55% at 70% 0%,rgba(240,160,32,.14),transparent 70%),radial-gradient(45% 50% at 10% 20%,rgba(63,111,224,.08),transparent 70%);
+  --bg:#f3f2ef; --panel:#ffffff; --sunk:#ebe9e4; --ink:#111111; --ink-2:#3d3d3d; --muted:#7a7a7a;
+  --line:#dcdad4; --line-2:#c9c6be; --dot:rgba(17,17,17,.13);
+  --signal:#f08a00; --signal-ink:#b85f00; --signal-soft:#fdebd3;
+  --ok:#14945e; --wip:#b85f00;
+  --code-bg:#111111; --code-ink:#eeeeea; --code-dim:#8a8a86;
+  --r:14px;
   color-scheme:light;
 }
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#0b0b0b; --panel:#141414; --sunk:#101010; --ink:#f2f2ee; --ink-2:#c8c8c3; --muted:#8c8c87;
+  --line:#242424; --line-2:#333333; --dot:rgba(242,242,238,.10);
+  --signal:#ff9a1f; --signal-ink:#ffaa45; --signal-soft:#2a1a06; --ok:#3fd394; --wip:#ffaa45;
+  --code-bg:#050505; color-scheme:dark;
+}}
+:root[data-theme="dark"]{
+  --bg:#0b0b0b; --panel:#141414; --sunk:#101010; --ink:#f2f2ee; --ink-2:#c8c8c3; --muted:#8c8c87;
+  --line:#242424; --line-2:#333333; --dot:rgba(242,242,238,.10);
+  --signal:#ff9a1f; --signal-ink:#ffaa45; --signal-soft:#2a1a06; --ok:#3fd394; --wip:#ffaa45;
+  --code-bg:#050505; color-scheme:dark;
+}
 *{box-sizing:border-box}
-html{scroll-behavior:smooth;scroll-padding-top:80px}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.65 Inter,system-ui,-apple-system,"Segoe UI",sans-serif;-webkit-font-smoothing:antialiased}
-h1,h2{text-wrap:balance}
-p,li{text-wrap:pretty}
-h1,h2,h3,h4{font-family:"Bricolage Grotesque",Inter,system-ui,sans-serif;line-height:1.12;margin:0;letter-spacing:-.02em;font-weight:700}
-p{margin:0}
+html{scroll-behavior:smooth;scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 Geist,system-ui,-apple-system,"Segoe UI",sans-serif;-webkit-font-smoothing:antialiased}
+h1,h2,h3,h4{margin:0;font-weight:600;letter-spacing:-.025em;line-height:1.1;text-wrap:balance}
+p{margin:0;text-wrap:pretty}
 a{color:inherit}
-code,pre,kbd{font-family:"JetBrains Mono",ui-monospace,SFMono-Regular,Menlo,monospace}
-:not(pre)>code{font-size:.88em;background:var(--sunk);border:1px solid var(--line);padding:.1em .4em;border-radius:6px}
-.wrap{max-width:1120px;margin:0 auto;padding-inline:clamp(16px,4vw,32px)}
-.muted{color:var(--muted)}
+code,pre,.mono{font-family:"Geist Mono",ui-monospace,SFMono-Regular,Menlo,monospace}
+:not(pre)>code{font-size:.86em;background:var(--sunk);border:1px solid var(--line);padding:.08em .38em;border-radius:5px}
+.dotm{font-family:Doto,"Geist Mono",monospace;font-weight:900;font-variation-settings:"ROND" 100;letter-spacing:-.01em}
+.wrap{max-width:1180px;margin:0 auto;padding-inline:clamp(16px,4vw,32px)}
+
+/* labels like [01] WHAT IT IS */
+.label{font:500 12px "Geist Mono",monospace;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);display:flex;gap:10px;align-items:center}
+.label b{font-weight:500;color:var(--signal-ink)}
 
 /* nav */
-.nav{position:sticky;top:env(safe-area-inset-top,0px);z-index:10;background:color-mix(in srgb,var(--bg) 85%,transparent);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border-bottom:1px solid transparent;transition:border-color .2s}
-.nav.scrolled{border-color:var(--line)}
-.nav .wrap{display:flex;align-items:center;gap:24px;height:64px}
-.logo{display:flex;align-items:center;gap:10px;font:800 20px "Bricolage Grotesque",sans-serif;text-decoration:none;letter-spacing:-.02em}
-.logo svg{width:28px;height:28px;flex:none}
-.links{display:flex;gap:2px;margin-left:8px}
-.links a{text-decoration:none;color:var(--muted);font-size:15px;font-weight:500;padding:6px 12px;border-radius:8px;transition:color .15s,background .15s}
-.links a:hover,.links a.on{color:var(--ink);background:var(--sunk)}
-.nav-end{margin-left:auto;display:flex;gap:8px;align-items:center}
-.icon-btn{width:36px;height:36px;display:grid;place-items:center;border-radius:8px;border:1px solid var(--line);background:var(--surface);color:var(--ink-2);cursor:pointer}
-.icon-btn svg{width:18px;height:18px}
-@media (max-width:860px){.links{display:none}}
+.nav{position:sticky;top:env(safe-area-inset-top,0px);z-index:10;background:color-mix(in srgb,var(--bg) 82%,transparent);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-bottom:1px solid var(--line)}
+.nav .wrap{display:flex;align-items:center;gap:28px;height:60px}
+.brand{display:flex;align-items:center;gap:10px;text-decoration:none;font:600 17px Geist,sans-serif;letter-spacing:-.02em}
+.brand i{width:22px;height:22px;border-radius:50%;background:var(--ink);display:grid;place-items:center;position:relative}
+.brand i::after{content:"";width:8px;height:8px;border-radius:50%;background:var(--signal)}
+.links{display:flex;gap:22px}
+.links a{font:500 12.5px "Geist Mono",monospace;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);text-decoration:none;transition:color .15s}
+.links a:hover,.links a.on{color:var(--ink)}
+.links a.on::before{content:"● ";color:var(--signal)}
+.nav-end{margin-left:auto;display:flex;align-items:center;gap:8px}
+.ibtn{width:34px;height:34px;border-radius:50%;border:1px solid var(--line-2);background:transparent;color:var(--ink);cursor:pointer;display:grid;place-items:center}
+.ibtn svg{width:16px;height:16px}
+@media (max-width:900px){.links{display:none}}
 
-.btn{display:inline-flex;align-items:center;gap:8px;font:600 15px Inter,sans-serif;text-decoration:none;padding:11px 18px;border-radius:10px;border:1px solid transparent;cursor:pointer;transition:transform .15s,background .15s,border-color .15s}
-.btn:hover{transform:translateY(-1px)}
-.btn-dark{background:var(--ink);color:var(--bg)}
-.btn-line{background:var(--surface);border-color:var(--line-2);color:var(--ink)}
-.btn-line:hover{border-color:var(--muted)}
-.btn svg{width:16px;height:16px}
-.nav .btn{padding:8px 14px;font-size:14px}
+.pill{display:inline-flex;align-items:center;gap:8px;text-decoration:none;font:500 14.5px Geist,sans-serif;padding:11px 20px;border-radius:999px;border:1px solid var(--ink);transition:background .15s,color .15s,transform .15s}
+.pill:hover{transform:translateY(-1px)}
+.pill.solid{background:var(--ink);color:var(--bg)}
+.pill.solid:hover{background:var(--signal);border-color:var(--signal);color:#111}
+.pill.ghost{background:transparent;color:var(--ink)}
+.pill.ghost:hover{background:var(--ink);color:var(--bg)}
+.nav .pill{padding:7px 14px;font-size:13.5px}
 
 /* hero */
-.hero{padding-block:clamp(56px,9vw,104px) clamp(48px,7vw,80px)}
-.hero .wrap{display:grid;grid-template-columns:1.05fr .95fr;gap:56px;align-items:center}
-@media (max-width:940px){.hero .wrap{grid-template-columns:1fr;gap:40px}}
-.tag{display:inline-flex;align-items:center;gap:8px;font-size:13px;font-weight:600;color:var(--green);background:var(--green-soft);padding:5px 12px;border-radius:999px}
-.tag::before{content:"";width:7px;height:7px;border-radius:50%;background:currentColor}
-.hero h1{font-size:clamp(40px,6vw,66px);margin:20px 0 20px;font-weight:800}
-.hero h1{background:linear-gradient(180deg,var(--ink) 30%,color-mix(in srgb,var(--ink) 72%,var(--bg)));-webkit-background-clip:text;background-clip:text;color:transparent}
-.hero h1 em{font-style:normal;background:linear-gradient(100deg,#ffcf6b,#f5a524 45%,#ff7a45);-webkit-background-clip:text;background-clip:text;color:transparent}
-.hero{position:relative;overflow:hidden;isolation:isolate}
-.noodles{position:absolute;inset:0;z-index:-1;pointer-events:none;width:100%;height:100%}
-.noodles path{fill:none;stroke-linecap:round;stroke-width:2.5;stroke-dasharray:6 14;animation:flow 30s linear infinite}
-@keyframes flow{to{stroke-dashoffset:-600}}
-.term{position:relative}
-.term::before{content:"";position:absolute;inset:-1px;border-radius:inherit;padding:1px;background:linear-gradient(140deg,rgba(245,165,36,.6),transparent 40%,transparent 60%,rgba(128,162,247,.45));-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude;pointer-events:none}
-.hero .lede{font-size:clamp(17px,1.8vw,19px);color:var(--ink-2);max-width:540px}
-.cta{display:flex;flex-wrap:wrap;gap:10px;margin-top:30px}
-.facts{display:flex;flex-wrap:wrap;gap:8px 22px;margin-top:30px;color:var(--muted);font-size:14px}
-.facts span{display:flex;align-items:center;gap:7px}
-.facts svg{width:16px;height:16px;color:var(--green)}
+.hero{position:relative;border-bottom:1px solid var(--line);overflow:hidden}
+.hero::before{content:"";position:absolute;inset:0;background-image:radial-gradient(var(--dot) 1.1px,transparent 1.3px);background-size:20px 20px;-webkit-mask-image:radial-gradient(70% 80% at 75% 40%,#000 20%,transparent 75%);mask-image:radial-gradient(70% 80% at 75% 40%,#000 20%,transparent 75%);pointer-events:none}
+.hero .wrap{position:relative;display:grid;grid-template-columns:1.15fr .85fr;gap:48px;align-items:end;padding-block:clamp(56px,8vw,104px) clamp(48px,6vw,72px)}
+@media (max-width:980px){.hero .wrap{grid-template-columns:1fr;align-items:start}}
+.hero .wrap>*{min-width:0}
+.hero h1{font-size:clamp(50px,7.6vw,108px);line-height:.9;margin:22px 0 28px;letter-spacing:-.02em}
+.hero h1 span{display:block}
+.hero h1 .sig{color:var(--signal)}
+.lede{font-size:clamp(17px,1.7vw,19px);color:var(--ink-2);max-width:520px}
+.cta{display:flex;flex-wrap:wrap;gap:10px;margin-top:28px}
+.ticks{display:flex;flex-wrap:wrap;gap:6px 18px;margin-top:26px;font:500 12px "Geist Mono",monospace;text-transform:uppercase;letter-spacing:.06em;color:var(--muted)}
+.ticks span::before{content:"+ ";color:var(--signal-ink)}
 
-.term{background:var(--code-bg);color:var(--code-ink);border-radius:var(--radius);box-shadow:0 24px 48px -24px rgba(29,26,38,.45);overflow:hidden;font-size:13.5px;line-height:1.75}
-.term-bar{display:flex;align-items:center;gap:7px;padding:12px 16px;border-bottom:1px solid rgba(255,255,255,.07)}
-.term-bar i{width:10px;height:10px;border-radius:50%;background:#3a3548}
-.term-bar span{margin-left:10px;font:500 12px Inter,sans-serif;color:var(--code-dim)}
-.term pre{margin:0;padding:18px 20px 22px;overflow-x:auto}
-.term .p{color:var(--code-dim)} .term .ok{color:#6fdca8} .term .c{color:#8b84a0} .term .hl{color:#f7c46a}
-.term .line{opacity:0}
-.term.play .line{animation:line .01s forwards}
-@keyframes line{to{opacity:1}}
+/* "device" terminal */
+.device{background:var(--code-bg);color:var(--code-ink);border-radius:22px;padding:8px;box-shadow:0 30px 60px -30px rgba(0,0,0,.45)}
+.device .scr{border:1px solid #232323;border-radius:16px;overflow:hidden}
+.device .top{display:flex;justify-content:space-between;align-items:center;padding:10px 14px;font:500 11px "Geist Mono",monospace;letter-spacing:.08em;text-transform:uppercase;color:var(--code-dim);border-bottom:1px solid #232323}
+.device .top .live{display:flex;align-items:center;gap:6px;color:#eee}
+.device .top .live::before{content:"";width:7px;height:7px;border-radius:50%;background:var(--signal);animation:blink 1.6s steps(2) infinite}
+@keyframes blink{50%{opacity:.25}}
+.device pre{margin:0;padding:16px 18px 20px;font-size:13px;line-height:1.75;overflow-x:auto;scrollbar-width:thin;scrollbar-color:#333 transparent}
+.device .p{color:var(--code-dim)} .device .ok{color:#5be3a4} .device .hl{color:var(--signal)} .device .dim{color:#6d6d69}
+.device .ln{opacity:0}
+.device.play .ln{animation:on .01s forwards}
+@keyframes on{to{opacity:1}}
+@media (max-width:520px){.device pre{font-size:11.5px;white-space:pre-wrap;word-break:break-word}}
 
-/* hero glow + engine picker + numbers */
-.hero{background:var(--glow)}
-.hero h1{font-size:clamp(44px,6.6vw,76px)}
-.pick{margin-top:clamp(40px,6vw,64px);border-top:1px solid var(--line);padding-top:28px}
-.pick .wrap{display:block}
-.pick-label{font-size:14px;color:var(--muted);margin-bottom:14px}
-.pick-row{display:grid;grid-template-columns:repeat(5,1fr);gap:10px}
-@media (max-width:900px){.pick-row{grid-template-columns:repeat(2,1fr)}}
-@media (max-width:520px){.pick-row{grid-template-columns:1fr}}
-.term pre,.editor pre{scrollbar-width:thin;scrollbar-color:#3a3548 transparent}
-@media (max-width:520px){.term{font-size:12px}.term pre{white-space:pre-wrap;word-break:break-word}}
-.eng{display:grid;grid-template-columns:36px 1fr;column-gap:12px;row-gap:2px;align-items:center;text-decoration:none;padding:14px 16px;border:1px solid var(--line);border-radius:12px;background:var(--surface);transition:border-color .15s,transform .15s}
-.eng:hover{border-color:var(--accent);transform:translateY(-2px)}
-.eng b{font-size:15px}
-.eng .mono{grid-row:span 2;width:36px;height:36px;border-radius:10px;display:grid;place-items:center;font:800 14px 'Bricolage Grotesque',sans-serif;color:#14121a}
-.eng span{font-size:13px;color:var(--muted)}
-.eng .go{color:var(--green)} .eng .soon{color:var(--accent-ink)}
-.numbers{display:grid;grid-template-columns:repeat(4,1fr);border:1px solid var(--line);border-radius:var(--radius);background:var(--surface);overflow:hidden}
-@media (max-width:820px){.numbers{grid-template-columns:repeat(2,1fr)}}
-.numbers div{padding:26px 24px;border-right:1px solid var(--line)}
-.numbers div:last-child{border-right:0}
-@media (max-width:820px){.numbers div:nth-child(2){border-right:0}.numbers div:nth-child(-n+2){border-bottom:1px solid var(--line)}}
-.numbers b{display:block;font:800 clamp(30px,4vw,40px) "Bricolage Grotesque",sans-serif;letter-spacing:-.02em;color:var(--ink)}
-.numbers span{font-size:14px;color:var(--muted)}
-.numbers-sec{padding-block:0 clamp(48px,7vw,80px)}
-/* where it fits */
-.stack{display:grid;gap:10px;max-width:820px}
-.layer{display:grid;grid-template-columns:150px 1fr auto;gap:20px;align-items:center;padding:20px 24px;border:1px solid var(--line);border-radius:14px;background:var(--surface)}
-.layer.me{border-color:var(--accent);background:linear-gradient(90deg,var(--accent-soft),var(--surface) 70%)}
-.layer .lname{font:700 13px Inter,sans-serif;text-transform:uppercase;letter-spacing:.07em;color:var(--muted)}
-.layer h3{font-size:18px;margin-bottom:2px}
-.layer p{font-size:14.5px;color:var(--ink-2)}
-.layer .who{font-size:13px;color:var(--muted);text-align:right;white-space:nowrap}
-.layer.me .who{color:var(--accent-ink);font-weight:600}
-@media (max-width:700px){.layer{grid-template-columns:1fr;gap:6px}.layer .who{text-align:left}}
-.fit-wrap{display:grid;grid-template-columns:1fr 340px;gap:48px;align-items:center}
-@media (max-width:960px){.fit-wrap{grid-template-columns:1fr}}
-.fit-note{color:var(--ink-2);font-size:16px}
-.fit-note p+p{margin-top:14px}
-/* teams */
-.teams{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
-@media (max-width:900px){.teams{grid-template-columns:1fr}}
-.team{padding:26px;border:1px solid var(--line);border-radius:var(--radius);background:var(--surface)}
-.team .who{font:600 13px Inter,sans-serif;color:var(--accent-ink);text-transform:uppercase;letter-spacing:.07em}
-.team h3{font-size:21px;margin:8px 0 10px}
-.team p{color:var(--ink-2);font-size:15px}
-.team a{display:inline-block;margin-top:16px;font-weight:600;font-size:14.5px;color:var(--ink);text-decoration:none}
-.team a:hover{color:var(--accent-ink)}
+/* spec strip */
+.strip{display:grid;grid-template-columns:repeat(4,1fr);border-bottom:1px solid var(--line)}
+.strip>div{padding:28px clamp(16px,2.5vw,32px);border-right:1px solid var(--line)}
+.strip>div:last-child{border-right:0}
+.strip b{display:block;font-size:clamp(40px,5vw,60px);line-height:1;margin:14px 0 8px}
+.strip p{font-size:14px;color:var(--muted)}
+@media (max-width:820px){.strip{grid-template-columns:repeat(2,1fr)}.strip>div:nth-child(2){border-right:0}.strip>div:nth-child(-n+2){border-bottom:1px solid var(--line)}}
+.strip-wrap{max-width:1180px;margin:0 auto;border-inline:1px solid var(--line)}
 
 /* sections */
-section{padding-block:clamp(56px,7.5vw,96px)}
-.alt{background:var(--sunk);border-block:1px solid color-mix(in srgb,var(--line) 70%,transparent)}
-.kicker{display:inline-flex;align-items:center;gap:8px;font:600 12.5px Inter,sans-serif;text-transform:uppercase;letter-spacing:.1em;color:var(--accent-ink)}
-.kicker::before{content:"";width:18px;height:2px;border-radius:2px;background:currentColor}
-.center{text-align:center}.center .h2,.center .intro{margin-left:auto;margin-right:auto}
-.h2{font-size:clamp(30px,4.2vw,46px);margin-top:10px;max-width:720px}
-.intro{font-size:18px;color:var(--ink-2);max-width:680px;margin-top:16px}
-.head{margin-bottom:48px}
+section{padding-block:clamp(64px,8vw,104px);border-bottom:1px solid var(--line)}
+.sh{display:grid;grid-template-columns:260px 1fr;gap:32px;margin-bottom:48px;align-items:start}
+.sh>.label{padding-top:.9em}
+@media (max-width:860px){.sh{grid-template-columns:1fr;gap:14px}}
+.sh h2{font-size:clamp(32px,4.4vw,52px)}
+.sh .intro{margin-top:16px;font-size:18px;color:var(--ink-2);max-width:640px}
 
-/* what is it */
-.explain{display:grid;grid-template-columns:1fr 1fr;gap:56px;align-items:start}
-@media (max-width:900px){.explain{grid-template-columns:1fr;gap:32px}}
-.prose p+p{margin-top:16px}
-.prose p{color:var(--ink-2);font-size:17px}
-.prose strong{color:var(--ink)}
-.callout{border:1px solid var(--line);background:var(--surface);border-radius:var(--radius);padding:24px;box-shadow:var(--shadow)}
-.callout h3{font-size:19px;margin-bottom:14px}
-.does{list-style:none;padding:0;margin:0;display:grid;gap:12px}
-.does li{display:grid;grid-template-columns:22px 1fr;gap:10px;font-size:15px;color:var(--ink-2)}
-.does li b{color:var(--ink);font-weight:600}
-.does svg{width:18px;height:18px;margin-top:3px}
-.yes svg{color:var(--green)} .no svg{color:var(--muted)}
-.divider{height:1px;background:var(--line);margin:20px 0}
+/* what */
+.what{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+@media (max-width:860px){.what{grid-template-columns:1fr}}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:var(--r);padding:26px}
+.prose p{font-size:17px;color:var(--ink-2)}
+.prose p+p{margin-top:14px}
+.prose strong{color:var(--ink);font-weight:600}
+.list{list-style:none;padding:0;margin:0}
+.list li{display:grid;grid-template-columns:28px 1fr;gap:8px;padding:12px 0;border-top:1px solid var(--line);font-size:15px;color:var(--ink-2)}
+.list li:first-child{border-top:0;padding-top:0}
+.list .n{font:500 12px "Geist Mono",monospace;color:var(--signal-ink);padding-top:3px}
+.list b{color:var(--ink);font-weight:600}
+.card h3{font:500 12px "Geist Mono",monospace;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);margin-bottom:16px}
 
 /* diagram */
-.diagram{background:var(--surface);border:1px solid var(--line);border-radius:20px;padding:clamp(16px,3vw,32px);box-shadow:var(--shadow);overflow-x:auto}
-.diagram svg{display:block;width:100%;min-width:720px;height:auto}
-.diagram text{font-family:Inter,sans-serif}
-.d-box{fill:var(--sunk);stroke:var(--line-2)}
-.d-server{fill:var(--accent-soft);stroke:var(--accent)}
-.d-room{fill:var(--surface);stroke:var(--line-2)}
+.diagram{background:var(--panel);border:1px solid var(--line);border-radius:var(--r);padding:clamp(16px,3vw,28px);overflow-x:auto;position:relative}
+.diagram::before{content:"";position:absolute;inset:0;background-image:radial-gradient(var(--dot) 1px,transparent 1.2px);background-size:18px 18px;border-radius:inherit;pointer-events:none;opacity:.7}
+.diagram svg{position:relative;display:block;width:100%;min-width:720px;height:auto}
+.diagram text{font-family:Geist,sans-serif}
+.d-box{fill:var(--panel);stroke:var(--line-2)}
+.d-srv{fill:var(--ink)}
+.d-room{fill:none;stroke:#3a3a3a}
 .d-t{fill:var(--ink);font-size:14px;font-weight:600}
 .d-s{fill:var(--muted);font-size:12px}
-.d-line{stroke:var(--line-2);stroke-width:2;fill:none}
-.d-dot{fill:var(--accent)} .d-dot2{fill:var(--green)}
-.steps3{display:grid;grid-template-columns:repeat(3,1fr);gap:24px;margin-top:32px}
-@media (max-width:800px){.steps3{grid-template-columns:1fr}}
-.steps3>div{display:grid;grid-template-columns:32px 1fr;gap:12px;align-items:start}
-.steps3 .n{width:28px;height:28px;border-radius:8px;background:var(--accent);color:#1d1a26;display:grid;place-items:center;font:700 14px "Bricolage Grotesque",sans-serif}
-.steps3 h4{font-size:17px;margin-bottom:4px}
-.steps3 p{color:var(--ink-2);font-size:15px}
+.d-ti{fill:var(--bg);font-size:14px;font-weight:600}
+.d-si{fill:var(--muted);font-size:12px}
+.d-mono{font-family:"Geist Mono",monospace!important;font-size:11px;letter-spacing:.08em}
+.d-line{stroke:var(--line-2);stroke-width:1.5;fill:none}
+.d-dot{fill:var(--signal)}
+.steps{display:grid;grid-template-columns:repeat(3,1fr);margin-top:16px;border:1px solid var(--line);border-radius:var(--r);background:var(--panel)}
+.steps>div{padding:22px 24px;border-right:1px solid var(--line)}
+.steps>div:last-child{border-right:0}
+.steps .n{font-size:30px;color:var(--signal);line-height:1}
+.steps h3{font-size:18px;margin:12px 0 6px}
+.steps p{font-size:15px;color:var(--ink-2)}
+@media (max-width:820px){.steps{grid-template-columns:1fr}.steps>div{border-right:0;border-bottom:1px solid var(--line)}.steps>div:last-child{border-bottom:0}}
+
+/* engines picker */
+.engines-row{display:grid;grid-template-columns:repeat(5,1fr);gap:10px}
+@media (max-width:900px){.engines-row{grid-template-columns:repeat(2,1fr)}}
+@media (max-width:480px){.engines-row{grid-template-columns:1fr}}
+.eng{display:flex;flex-direction:column;justify-content:space-between;min-height:132px;padding:18px;border:1px solid var(--line);border-radius:var(--r);background:var(--panel);text-decoration:none;transition:border-color .15s,transform .15s}
+.eng:hover{border-color:var(--ink);transform:translateY(-2px)}
+.eng .ab{font-size:34px;line-height:1}
+.eng b{font-weight:600;font-size:16px;display:block;margin-top:18px}
+.st{font:500 11.5px "Geist Mono",monospace;text-transform:uppercase;letter-spacing:.06em;display:inline-flex;align-items:center;gap:6px;margin-top:4px}
+.st::before{content:"";width:6px;height:6px;border-radius:50%;background:currentColor}
+.st.ok{color:var(--ok)} .st.wip{color:var(--wip)}
+
+/* fit */
+.layers{display:grid;gap:8px}
+.layer{display:grid;grid-template-columns:120px 1fr auto;gap:20px;align-items:center;padding:20px 24px;border:1px solid var(--line);border-radius:var(--r);background:var(--panel)}
+.layer .k{font:500 11.5px "Geist Mono",monospace;text-transform:uppercase;letter-spacing:.07em;color:var(--muted)}
+.layer h3{font-size:18px}
+.layer p{font-size:14.5px;color:var(--ink-2);margin-top:2px}
+.layer .who{font:500 12px "Geist Mono",monospace;text-transform:uppercase;letter-spacing:.06em;color:var(--muted)}
+.layer.me{background:var(--ink);border-color:var(--ink)}
+.layer.me h3{color:var(--bg)} .layer.me p{color:color-mix(in srgb,var(--bg) 70%,var(--ink))} .layer.me .k{color:color-mix(in srgb,var(--bg) 55%,var(--ink))} .layer.me .who{color:var(--signal)}
+@media (max-width:700px){.layer{grid-template-columns:1fr;gap:4px}}
+.fit{display:grid;grid-template-columns:1.2fr .8fr;gap:16px}
+@media (max-width:900px){.fit{grid-template-columns:1fr}}
 
 /* parts */
 .parts{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
 @media (max-width:900px){.parts{grid-template-columns:1fr}}
-.part{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:26px;display:flex;flex-direction:column;box-shadow:var(--shadow)}
-.part .top{display:flex;justify-content:space-between;align-items:center;margin-bottom:16px}
-.part .ico{width:40px;height:40px;border-radius:10px;display:grid;place-items:center}
-.part .ico svg{width:20px;height:20px}
-.pill{font-size:12px;font-weight:600;padding:3px 10px;border-radius:999px}
-.p-green{background:var(--green-soft);color:var(--green)} .p-blue{background:var(--blue-soft);color:var(--blue)} .p-violet{background:var(--violet-soft);color:var(--violet)}
-.part h3{font-size:22px;margin-bottom:8px}
-.part.star{border-color:color-mix(in srgb,var(--accent) 60%,var(--line));background:linear-gradient(180deg,var(--accent-soft),var(--surface) 55%)}
-.part>p{color:var(--ink-2);font-size:15px;margin-bottom:18px}
-.part ul{list-style:none;padding:0;margin:0 0 4px;display:grid;gap:8px;font-size:14.5px;color:var(--ink-2)}
-.part li{padding-left:18px;position:relative}
-.part li::before{content:"";position:absolute;left:2px;top:.62em;width:6px;height:6px;border-radius:50%;background:var(--line-2)}
-.part .foot{margin-top:auto;padding-top:18px;border-top:1px solid var(--line);font-size:14px;color:var(--muted)}
-.part .foot b{color:var(--ink)}
+.part{display:flex;flex-direction:column;padding:26px;border:1px solid var(--line);border-radius:var(--r);background:var(--panel)}
+.part .row{display:flex;justify-content:space-between;align-items:baseline}
+.part .big{font-size:44px;line-height:1;color:var(--muted)}
+.part h3{font-size:24px;margin:22px 0 8px}
+.part>p{color:var(--ink-2);font-size:15px}
+.part ul{list-style:none;padding:0;margin:18px 0 22px;border-top:1px solid var(--line)}
+.part li{padding:9px 0;border-bottom:1px solid var(--line);font-size:14.5px;color:var(--ink-2);display:flex;gap:10px}
+.part li::before{content:"—";color:var(--muted)}
+.part .foot{margin-top:auto;font:500 12px "Geist Mono",monospace;text-transform:uppercase;letter-spacing:.06em;color:var(--muted)}
+.part .foot b{color:var(--ink);font-weight:500}
+.part.core{background:var(--ink);border-color:var(--ink);color:var(--bg)}
+.part.core .big{color:var(--signal)} .part.core>p,.part.core li{color:color-mix(in srgb,var(--bg) 78%,var(--ink))}
+.part.core ul,.part.core li{border-color:color-mix(in srgb,var(--bg) 18%,var(--ink))}
+.part.core .foot{color:color-mix(in srgb,var(--bg) 60%,var(--ink))} .part.core .foot b{color:var(--bg)}
+.part.core :not(pre)>code{background:transparent;border-color:color-mix(in srgb,var(--bg) 25%,var(--ink));color:var(--bg)}
 
 /* concepts */
-.concepts{display:grid;grid-template-columns:repeat(2,1fr);gap:16px}
-@media (max-width:820px){.concepts{grid-template-columns:1fr}}
-.concept{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:24px}
-.concept{transition:border-color .2s}.concept:hover{border-color:var(--line-2)}
-.concept h3{font-size:19px;margin-bottom:8px;display:flex;align-items:center;gap:10px;flex-wrap:wrap}
-.concept h3 .k{font:500 12px "JetBrains Mono",monospace;color:var(--muted);background:var(--sunk);border:1px solid var(--line);padding:2px 8px;border-radius:6px}
-.concept p{color:var(--ink-2);font-size:15px}
+.concepts{display:grid;grid-template-columns:repeat(3,1fr);border:1px solid var(--line);border-radius:var(--r);background:var(--panel);overflow:hidden}
+@media (max-width:980px){.concepts{grid-template-columns:repeat(2,1fr)}}
+@media (max-width:640px){.concepts{grid-template-columns:1fr}}
+.concept{padding:26px;border-right:1px solid var(--line);border-bottom:1px solid var(--line);margin:0 -1px -1px 0}
+.concept .top{display:flex;justify-content:space-between;align-items:center;margin-bottom:18px}
+.concept .top .num{font:500 12px "Geist Mono",monospace;color:var(--signal-ink)}
+.concept h3{font-size:20px;margin-bottom:8px}
+.concept p{font-size:15px;color:var(--ink-2)}
 .concept p+p{margin-top:10px}
-.mini{width:100%;border-collapse:collapse;margin-top:14px;font-size:14px}
-.mini td{padding:8px 0;border-top:1px solid var(--line);vertical-align:top;color:var(--ink-2)}
-.mini td:first-child{width:38%;padding-right:12px}
-.mini code{white-space:nowrap}
-.vs{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:14px}
-.vs div{background:var(--sunk);border-radius:10px;padding:12px 14px;font-size:14px;color:var(--ink-2)}
-.vs b{display:block;color:var(--ink);margin-bottom:2px;font-size:14px}
+.tgt{width:100%;border-collapse:collapse;margin-top:12px;font-size:13.5px}
+.tgt td{padding:6px 0;border-top:1px solid var(--line);color:var(--ink-2)}
+.tgt td:first-child{padding-right:10px;white-space:nowrap}
 
 /* code */
-.code-wrap{display:grid;grid-template-columns:300px 1fr;gap:32px;align-items:start}
-@media (max-width:900px){.code-wrap{grid-template-columns:1fr}}
-.tablist{display:grid;gap:6px}
-.tab{all:unset;cursor:pointer;display:block;padding:14px 16px;border-radius:12px;border:1px solid transparent;transition:background .15s,border-color .15s}
-.tab b{display:block;font-weight:600;font-size:15px}
-.tab span{display:block;font-size:13.5px;color:var(--muted);margin-top:2px}
-.tab:hover{background:var(--surface)}
-.tab[aria-selected="true"]{background:var(--surface);border-color:var(--line);box-shadow:var(--shadow)}
-.tab:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
-.editor{background:var(--code-bg);color:var(--code-ink);border-radius:var(--radius);overflow:hidden;box-shadow:0 24px 48px -24px rgba(29,26,38,.45)}
-.editor-bar{display:flex;align-items:center;justify-content:space-between;padding:10px 12px 10px 18px;border-bottom:1px solid rgba(255,255,255,.07);font:500 12.5px Inter,sans-serif;color:var(--code-dim)}
-.copy{all:unset;cursor:pointer;font:600 12px Inter,sans-serif;color:var(--code-ink);background:rgba(255,255,255,.08);padding:5px 10px;border-radius:7px}
-.copy:hover{background:rgba(255,255,255,.14)}
-.editor pre{margin:0;padding:20px 22px 24px;font-size:13.5px;line-height:1.7;overflow-x:auto;min-height:360px}
-.k{color:#ff9cc0}.s{color:#f7d38a}.c{color:#7f7894}.f{color:#8ccdfb}.n{color:#a6e3a1}.t{color:#c7b3ff}
+.codebox{display:grid;grid-template-columns:280px 1fr;border:1px solid var(--line);border-radius:var(--r);overflow:hidden;background:var(--panel)}
+@media (max-width:900px){.codebox{grid-template-columns:1fr}}
+.tabs{border-right:1px solid var(--line);display:flex;flex-direction:column}
+@media (max-width:900px){.tabs{border-right:0;border-bottom:1px solid var(--line)}}
+.tab{all:unset;cursor:pointer;padding:18px 22px;border-bottom:1px solid var(--line);display:grid;grid-template-columns:28px 1fr;gap:4px 8px}
+.tab:last-child{border-bottom:0}
+.tab .n{font:500 12px "Geist Mono",monospace;color:var(--muted);padding-top:2px}
+.tab b{font-weight:600;font-size:15px}
+.tab .n{grid-column:1;grid-row:1 / span 2}
+.tab b{grid-column:2}
+.tab span:not(.n){grid-column:2;font-size:13.5px;color:var(--muted)}
+.tab:hover{background:var(--sunk)}
+.tab[aria-selected="true"]{background:var(--sunk)}
+.tab[aria-selected="true"] .n{color:var(--signal-ink)}
+.tab:focus-visible{outline:2px solid var(--signal);outline-offset:-2px}
+.ed{background:var(--code-bg);color:var(--code-ink);display:flex;flex-direction:column;min-width:0}
+.ed .bar{display:flex;justify-content:space-between;align-items:center;padding:10px 12px 10px 18px;border-bottom:1px solid #222;font:500 11.5px "Geist Mono",monospace;letter-spacing:.06em;text-transform:uppercase;color:var(--code-dim)}
+.copy{all:unset;cursor:pointer;font:500 11.5px "Geist Mono",monospace;text-transform:uppercase;letter-spacing:.06em;color:#eee;border:1px solid #333;padding:4px 10px;border-radius:999px}
+.copy:hover{border-color:var(--signal);color:var(--signal)}
+.ed pre{margin:0;padding:20px 22px 26px;font-size:13.5px;line-height:1.7;overflow-x:auto;min-height:420px;scrollbar-width:thin;scrollbar-color:#333 transparent}
+.k{color:#ff9e64}.s{color:#e6d38a}.c{color:#6f6f6b}.f{color:#f2f2ee;font-weight:500}.nu{color:#ffb86b}.t{color:#bdbdb8}
 
 /* hosting */
 .hosts{display:grid;grid-template-columns:repeat(4,1fr);gap:16px}
 @media (max-width:900px){.hosts{grid-template-columns:repeat(2,1fr)}}
 @media (max-width:520px){.hosts{grid-template-columns:1fr}}
-.host{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:22px}
-.host h3{font-size:17px;margin:12px 0 6px}
+.host{padding:24px;border:1px solid var(--line);border-radius:var(--r);background:var(--panel);display:flex;flex-direction:column}
+.host .label{margin-bottom:28px}
+.host h3{font-size:19px;margin-bottom:6px}
 .host p{font-size:14.5px;color:var(--ink-2)}
-.host .ico{width:36px;height:36px;border-radius:9px;background:var(--sunk);display:grid;place-items:center;color:var(--ink-2)}
-.host .ico svg{width:18px;height:18px}
-.host .pay{margin-top:14px;font-size:13px;color:var(--muted)}
-.host .pay b{color:var(--green)}
-.bill{margin-top:24px;display:grid;grid-template-columns:auto 1fr;gap:20px;align-items:center;background:var(--accent-soft);border-radius:var(--radius);padding:22px 26px}
-.bill .big{font:800 44px "Bricolage Grotesque",sans-serif;color:var(--accent-ink);line-height:1}
-.bill p{color:var(--ink-2)}
-.bill b{color:var(--ink)}
-@media (max-width:600px){.bill{grid-template-columns:1fr}}
+.host .pay{margin-top:auto;padding-top:18px;font:500 12px "Geist Mono",monospace;text-transform:uppercase;letter-spacing:.05em;color:var(--muted)}
+.host .pay b{color:var(--ok);font-weight:500}
+.zero{margin-top:16px;display:grid;grid-template-columns:auto 1fr;gap:28px;align-items:center;padding:26px 30px;border-radius:var(--r);background:var(--ink);color:var(--bg)}
+.zero .dotm{font-size:clamp(56px,7vw,84px);line-height:.9;color:var(--signal)}
+.zero p{font-size:17px;color:color-mix(in srgb,var(--bg) 80%,var(--ink));max-width:640px}
+.zero b{color:var(--bg);font-weight:600}
+@media (max-width:600px){.zero{grid-template-columns:1fr}}
 
-/* engines table */
-.tbl-wrap{overflow-x:auto;border:1px solid var(--line);border-radius:var(--radius);background:var(--surface)}
-table.engines{width:100%;border-collapse:collapse;font-size:15px;min-width:600px}
-.engines th{text-align:left;font:600 12.5px Inter,sans-serif;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);padding:14px 20px;border-bottom:1px solid var(--line);background:var(--sunk)}
-.engines td{padding:16px 20px;border-bottom:1px solid var(--line);color:var(--ink-2)}
-.engines tr:last-child td{border-bottom:0}
-.engines td:first-child{color:var(--ink);font-weight:600}
-.st{display:inline-flex;align-items:center;gap:6px;font-size:13px;font-weight:600;white-space:nowrap}
-.st::before{content:"";width:8px;height:8px;border-radius:50%;background:currentColor}
-.st-ok{color:var(--green)} .st-dev{color:var(--accent-ink)}
+/* support table */
+.tbl{border:1px solid var(--line);border-radius:var(--r);overflow:hidden;background:var(--panel)}
+.tbl-scroll{overflow-x:auto}
+.tbl table{width:100%;border-collapse:collapse;min-width:600px;font-size:15px}
+.tbl th{text-align:left;font:500 11.5px "Geist Mono",monospace;text-transform:uppercase;letter-spacing:.07em;color:var(--muted);padding:14px 22px;border-bottom:1px solid var(--line)}
+.tbl td{padding:16px 22px;border-bottom:1px solid var(--line);color:var(--ink-2)}
+.tbl tr:last-child td{border-bottom:0}
+.tbl td:first-child{color:var(--ink);font-weight:600}
 
 /* faq */
-.faq{display:grid;grid-template-columns:repeat(2,1fr);gap:0 48px}
-@media (max-width:820px){.faq{grid-template-columns:1fr}}
+.faq{border-top:1px solid var(--line)}
 details{border-bottom:1px solid var(--line)}
-summary{list-style:none;cursor:pointer;padding:18px 0;display:flex;justify-content:space-between;gap:16px;font-weight:600;font-size:16px}
+summary{list-style:none;cursor:pointer;display:grid;grid-template-columns:60px 1fr 24px;gap:12px;align-items:center;padding:20px 0;font-size:18px;font-weight:500}
 summary::-webkit-details-marker{display:none}
-summary::after{content:"";flex:none;width:10px;height:10px;margin-top:6px;border-right:2px solid var(--muted);border-bottom:2px solid var(--muted);transform:rotate(45deg);transition:transform .2s}
-details[open] summary::after{transform:rotate(-135deg) translate(-3px,-3px)}
-details p{padding-bottom:18px;color:var(--ink-2);font-size:15px}
+summary .n{font:500 12px "Geist Mono",monospace;color:var(--muted)}
+summary::after{content:"+";font:400 22px "Geist Mono",monospace;color:var(--muted);text-align:right;transition:transform .2s}
+details[open] summary::after{transform:rotate(45deg);color:var(--signal)}
+details p{padding:0 36px 22px 72px;color:var(--ink-2);font-size:16px;max-width:820px}
+@media (max-width:600px){summary{grid-template-columns:36px 1fr 20px;font-size:16px}details p{padding-left:48px;padding-right:0}}
 
-/* end */
-.end{text-align:center;padding-block:clamp(72px,10vw,120px);background:radial-gradient(50% 80% at 50% 100%,rgba(245,165,36,.16),transparent 70%),var(--sunk)}
-.end h2{font-size:clamp(30px,4.4vw,48px);max-width:640px;margin:0 auto}
-.end p{color:var(--ink-2);font-size:18px;margin:14px auto 28px;max-width:520px}
+/* end + footer */
+.end{text-align:center;position:relative;overflow:hidden}
+.end::before{content:"";position:absolute;inset:0;background-image:radial-gradient(var(--dot) 1.1px,transparent 1.3px);background-size:20px 20px;-webkit-mask-image:radial-gradient(50% 70% at 50% 50%,#000,transparent 75%);mask-image:radial-gradient(50% 70% at 50% 50%,#000,transparent 75%);pointer-events:none}
+.end .wrap{position:relative}
+.end h2{font-size:clamp(34px,5vw,60px);max-width:720px;margin:18px auto 0}
+.end p{font-size:18px;color:var(--ink-2);margin:16px auto 30px;max-width:520px}
 .end .cta{justify-content:center}
-footer{border-top:1px solid var(--line);padding-block:28px;font-size:14px;color:var(--muted)}
-footer .wrap{display:flex;flex-wrap:wrap;gap:12px 24px;justify-content:space-between}
-footer nav{display:flex;flex-wrap:wrap;gap:20px}
+.end .label{justify-content:center}
+footer{padding-top:48px;overflow:hidden}
+footer .row{display:flex;flex-wrap:wrap;justify-content:space-between;gap:16px 32px;font:500 12px "Geist Mono",monospace;text-transform:uppercase;letter-spacing:.06em;color:var(--muted)}
+footer nav{display:flex;flex-wrap:wrap;gap:22px}
 footer a{text-decoration:none}footer a:hover{color:var(--ink)}
+.wordmark{font-size:clamp(64px,16.5vw,236px);line-height:1;text-align:center;margin:40px 0 24px;color:var(--ink);user-select:none;letter-spacing:-.03em;white-space:nowrap}
+.wordmark span{color:var(--signal)}
 
-.reveal{opacity:0;transform:translateY(14px);transition:opacity .6s ease,transform .6s ease}
+.reveal{opacity:0;transform:translateY(12px);transition:opacity .6s ease,transform .6s ease}
 .reveal.in{opacity:1;transform:none}
-@media (prefers-reduced-motion:reduce){.reveal{opacity:1;transform:none;transition:none}.term .line{opacity:1}.d-anim{display:none}}
+@media (prefers-reduced-motion:reduce){.reveal{opacity:1;transform:none;transition:none}.device .ln{opacity:1}.d-anim{display:none}.device .top .live::before{animation:none}}
 </style>
 </head>
 <body>
 
 <header class="nav" id="nav">
   <div class="wrap">
-    <a href="#top" class="logo" aria-label="Noodler home">
-      <svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="9" fill="#f0a020"/><path d="M7 13c3-4 6 4 9 0s6 4 9 0M7 19.5c3-4 6 4 9 0s6 4 9 0" fill="none" stroke="#1d1a26" stroke-width="2.6" stroke-linecap="round"/></svg>
-      Noodler
-    </a>
+    <a href="#top" class="brand" aria-label="Noodler home"><i></i>noodler</a>
     <nav class="links" aria-label="Sections">
-      <a href="#what">What it is</a>
-      <a href="#how">How it works</a>
-      <a href="#fit">Where it fits</a>
-      <a href="#concepts">Concepts</a>
-      <a href="#code">Code</a>
-      <a href="#hosting">Hosting</a>
-      <a href="#faq">FAQ</a>
+      <a href="#what">What</a><a href="#how">How</a><a href="#fit">Fit</a><a href="#concepts">Concepts</a><a href="#code">Code</a><a href="#hosting">Hosting</a><a href="#faq">FAQ</a>
     </nav>
     <div class="nav-end">
-      <button class="icon-btn" id="theme" aria-label="Switch light or dark mode"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M21 12.8A9 9 0 1111.2 3a7 7 0 009.8 9.8z"/></svg></button>
-      <a class="btn btn-dark" href="https://github.com/NoodlerMultiplayer/noodler-core">GitHub</a>
+      <button class="ibtn" id="theme" aria-label="Switch light or dark mode"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="8"/><path d="M12 4a8 8 0 010 16z" fill="currentColor"/></svg></button>
+      <a class="pill solid" href="https://github.com/NoodlerMultiplayer/noodler-core">GitHub ↗</a>
     </div>
   </div>
 </header>
 
 <main id="top">
 
-<section class="hero" style="padding-top:clamp(48px,8vw,96px)">
-  <svg class="noodles" viewBox="0 0 1440 760" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
-    <defs><linearGradient id="ng" x1="0" x2="1"><stop offset="0" stop-color="#f5a524" stop-opacity="0"/><stop offset=".5" stop-color="#f5a524" stop-opacity=".55"/><stop offset="1" stop-color="#ff7a45" stop-opacity="0"/></linearGradient>
-    <linearGradient id="nb" x1="0" x2="1"><stop offset="0" stop-color="#80a2f7" stop-opacity="0"/><stop offset=".5" stop-color="#80a2f7" stop-opacity=".4"/><stop offset="1" stop-color="#80a2f7" stop-opacity="0"/></linearGradient></defs>
-    <path stroke="url(#ng)" d="M-40 600 C 220 520, 360 700, 620 610 S 1020 420, 1480 520"/>
-    <path stroke="url(#nb)" d="M-40 680 C 260 640, 420 760, 700 690 S 1100 560, 1480 640" style="animation-duration:40s"/>
-    <path stroke="url(#ng)" d="M700 -20 C 820 120, 980 60, 1080 200 S 1300 260, 1480 160" style="animation-duration:36s;stroke-width:2"/>
-  </svg>
+<section class="hero" style="padding:0">
   <div class="wrap">
     <div>
-      <span class="tag reveal">Noodler Core 0.1 · free and open source</span>
-      <h1 class="reveal">Multiplayer servers you <em>own</em>.</h1>
-      <p class="lede reveal">Noodler is a networking framework for online games. It moves data between players and gives you dedicated servers you can create, configure, host, and manage yourself. There are no player limits and no per-player fees.</p>
+      <div class="label reveal"><b>[ v0.1 ]</b> free &amp; open source multiplayer</div>
+      <h1 class="dotm reveal"><span>multiplayer</span><span>servers</span><span>you <span class="sig" style="display:inline">own.</span></span></h1>
+      <p class="lede reveal">Noodler is a networking framework for online games. It moves data between players and gives you dedicated servers you can create, configure, host, and manage yourself.</p>
       <div class="cta reveal">
-        <a class="btn btn-dark" href="#start">Get started</a>
-        <a class="btn btn-line" href="#how">See how it works</a>
+        <a class="pill solid" href="#code">Get started</a>
+        <a class="pill ghost" href="#how">How it works</a>
       </div>
-      <div class="facts reveal">
-        <span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5 9-10"/></svg>No CCU limits</span>
-        <span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5 9-10"/></svg>No subscription</span>
-        <span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5 9-10"/></svg>MIT licensed</span>
-      </div>
+      <div class="ticks reveal"><span>No CCU limits</span><span>No subscription</span><span>MIT licensed</span></div>
     </div>
-    <div class="term reveal" id="term" aria-label="Example terminal session">
-      <div class="term-bar"><i></i><i></i><i></i><span>terminal</span></div>
-<pre><span class="line"><span class="p">$</span> noodler server new my-game</span>
-<span class="line"><span class="ok">✓</span> made my-game/server.toml</span>
-<span class="line"> </span>
-<span class="line"><span class="p">$</span> cd my-game &amp;&amp; noodler server run</span>
-<span class="line"><span class="c">INFO</span>  my-game listening on udp 0.0.0.0:7777 (60 Hz)</span>
-<span class="line"><span class="c">INFO</span>  admin API on http://127.0.0.1:7778</span>
-<span class="line"> </span>
-<span class="line"><span class="p">$</span> noodler probe 127.0.0.1:7777</span>
-<span class="line"><span class="ok">✓</span> connected to 127.0.0.1:7777 in 5 ms <span class="c">(player #1)</span></span>
-<span class="line">  rtt ~5.7 ms</span>
-<span class="line"> </span>
-<span class="line"><span class="p">$</span> noodler server status</span>
-<span class="line"><span class="hl">my-game</span> · v0.1.0 · up 2m 14s · 60 Hz</span>
-<span class="line">players 12/1000 · rooms 3</span></pre>
-    </div>
-  </div>
-  <div class="pick">
-    <div class="wrap">
-      <p class="pick-label reveal">Start with your engine</p>
-      <div class="pick-row">
-        <a class="eng reveal" href="#code" data-open="c"><i class="mono" style="background:#f5a524">C</i><b>C / C++</b><span class="go">● Available</span></a>
-        <a class="eng reveal" href="#code" data-open="rust"><i class="mono" style="background:#ff8a5c">Rs</i><b>Rust</b><span class="go">● Available</span></a>
-        <a class="eng reveal" href="#engines"><i class="mono" style="background:#d9d3e4">U</i><b>Unity</b><span class="soon">● In development</span></a>
-        <a class="eng reveal" href="#engines"><i class="mono" style="background:#7fb3f5">G</i><b>Godot</b><span class="soon">● In development</span></a>
-        <a class="eng reveal" href="#engines"><i class="mono" style="background:#a98ff2">M</i><b>Modularity</b><span class="soon">● In development</span></a>
+    <div class="device reveal" id="device" aria-label="Example terminal session">
+      <div class="scr">
+        <div class="top"><span>noodler · my-game</span><span class="live">live</span></div>
+<pre><span class="ln"><span class="p">$</span> noodler server new my-game</span>
+<span class="ln"><span class="ok">✓</span> made my-game/server.toml</span>
+<span class="ln"> </span>
+<span class="ln"><span class="p">$</span> noodler server run</span>
+<span class="ln"><span class="dim">INFO</span>  listening on udp 0.0.0.0:7777 (60 Hz)</span>
+<span class="ln"><span class="dim">INFO</span>  admin API on http://127.0.0.1:7778</span>
+<span class="ln"> </span>
+<span class="ln"><span class="p">$</span> noodler probe 127.0.0.1:7777</span>
+<span class="ln"><span class="ok">✓</span> connected to 127.0.0.1:7777 in 5 ms</span>
+<span class="ln">  rtt ~5.7 ms</span>
+<span class="ln"> </span>
+<span class="ln"><span class="p">$</span> noodler server status</span>
+<span class="ln"><span class="hl">my-game</span> · v0.1.0 · up 2m 14s · 60 Hz</span>
+<span class="ln">players 12/1000 · rooms 3</span></pre>
       </div>
     </div>
   </div>
 </section>
 
-<section class="numbers-sec" aria-label="Noodler in numbers">
+<div style="border-bottom:1px solid var(--line)">
+  <div class="strip-wrap">
+    <div class="strip">
+      <div class="reveal"><div class="label">per player</div><b class="dotm" style="color:var(--signal)">$0</b><p>at any number of concurrent players</p></div>
+      <div class="reveal"><div class="label">to run</div><b class="dotm">1</b><p>binary: the server and the CLI</p></div>
+      <div class="reveal"><div class="label">targets</div><b class="dotm">5</b><p>ways to address an event</p></div>
+      <div class="reveal"><div class="label">license</div><b class="dotm">MIT</b><p>open-source core, yours to fork</p></div>
+    </div>
+  </div>
+</div>
+
+<section id="what">
   <div class="wrap">
-    <div class="numbers reveal">
-      <div><b style="color:var(--accent-ink)">$0</b><span>per player, at any CCU</span></div>
-      <div><b>1</b><span>binary for the server and the CLI</span></div>
-      <div><b>5</b><span>ways to target an event</span></div>
-      <div><b>MIT</b><span>licensed core, yours to fork</span></div>
+    <div class="sh">
+      <div class="label reveal"><b>[01]</b> what it is</div>
+      <div>
+        <h2 class="reveal">The part of your game that talks to other players.</h2>
+        <p class="intro reveal">Every online game needs the same plumbing. Noodler is that plumbing, and it's yours to run.</p>
+      </div>
+    </div>
+    <div class="what">
+      <div class="card prose reveal">
+        <p>Players connect to a server, find each other in a room, and send messages back and forth many times a second. Some of those messages must arrive ("you picked up the key"), and some only matter right now ("I'm standing here").</p>
+        <p><strong>Noodler handles all of that.</strong> You run a Noodler server, your game connects with a few lines of code, and you decide what gets sent. Noodler gets the bytes there quickly and in order, and keeps track of who's in which room.</p>
+        <p>Unlike hosted services, the server is yours. Run it on your laptop, a VPS, a container, or a provider like Edgegap. You never pay us based on how many people play.</p>
+      </div>
+      <div class="card reveal">
+        <h3>Noodler takes care of</h3>
+        <ul class="list">
+          <li><span class="n">01</span><span><b>Connections.</b> Handshakes, sessions, keepalive pings, and timeouts.</span></li>
+          <li><span class="n">02</span><span><b>Delivery.</b> Fast unreliable sends, plus reliable, ordered ones with automatic resends.</span></li>
+          <li><span class="n">03</span><span><b>Rooms.</b> Create, join, list, and size limits, plus a new host when the old one leaves.</span></li>
+          <li><span class="n">04</span><span><b>Servers.</b> One config file, a CLI, an admin API, and Docker or Edgegap output.</span></li>
+          <li><span class="n">--</span><span><b>You decide</b> what your events mean, and where it all runs.</span></li>
+        </ul>
+      </div>
     </div>
   </div>
 </section>
 
-<section class="alt" id="what">
-  <div class="wrap explain">
-    <div class="reveal">
-      <div class="kicker">What it is</div>
-      <h2 class="h2">The part of your game that talks to other players.</h2>
-      <div class="prose" style="margin-top:22px">
-        <p>Every online game needs the same plumbing. Players connect to a server, find each other in a room, and send messages back and forth many times a second. Some of those messages must arrive ("you picked up the key"), and some only matter right now ("I'm standing here").</p>
-        <p><strong>Noodler handles that plumbing.</strong> You run a Noodler server, your game connects with a few lines of code, and you decide what gets sent. Noodler gets the bytes there quickly and in order, and keeps track of who's in which room.</p>
-        <p>Unlike hosted relay services, the server is yours. You can run it on your laptop, a VPS, a container, or a provider like Edgegap, and you never pay us based on how many people play.</p>
-      </div>
+<section id="start-engine" style="padding-block:clamp(48px,6vw,72px)">
+  <div class="wrap">
+    <div class="sh" style="margin-bottom:28px">
+      <div class="label reveal"><b>[02]</b> start with your engine</div>
+      <p class="intro reveal" style="margin-top:0">Use the C API or Rust today. Engine plugins are on the way.</p>
     </div>
-    <div class="callout reveal">
-      <h3>What Noodler does for you</h3>
-      <ul class="does yes">
-        <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5 9-10"/></svg><span><b>Connections.</b> Handshakes, sessions, keepalive pings, and timeouts.</span></li>
-        <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5 9-10"/></svg><span><b>Delivery.</b> Fast unreliable sends, plus reliable, ordered ones with automatic resends.</span></li>
-        <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5 9-10"/></svg><span><b>Rooms.</b> Create, join, list, size limits, and a host that moves on when the host leaves.</span></li>
-        <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5 9-10"/></svg><span><b>Servers.</b> One config file, a CLI, an admin API, and Docker/Edgegap output.</span></li>
-      </ul>
-      <div class="divider"></div>
-      <h3>What stays up to you</h3>
-      <ul class="does no">
-        <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="8"/></svg><span><b>Your game's rules.</b> What an event means and what to do with it.</span></li>
-        <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="8"/></svg><span><b>Where it runs.</b> Pick any host. Noodler doesn't lock you in.</span></li>
-      </ul>
+    <div class="engines-row">
+      <a class="eng reveal" href="#code" data-open="c"><span class="ab dotm">C</span><span><b>C / C++ / custom</b><span class="st ok">available</span></span></a>
+      <a class="eng reveal" href="#code" data-open="rust"><span class="ab dotm">RS</span><span><b>Rust</b><span class="st ok">available</span></span></a>
+      <a class="eng reveal" href="#support"><span class="ab dotm">U</span><span><b>Unity</b><span class="st wip">in development</span></span></a>
+      <a class="eng reveal" href="#support"><span class="ab dotm">GD</span><span><b>Godot</b><span class="st wip">in development</span></span></a>
+      <a class="eng reveal" href="#support"><span class="ab dotm">MD</span><span><b>Modularity</b><span class="st wip">in development</span></span></a>
     </div>
   </div>
 </section>
 
 <section id="how">
   <div class="wrap">
-    <div class="head center reveal">
-      <div class="kicker">How it works</div>
-      <h2 class="h2">Players connect to your server and meet in rooms.</h2>
-      <p class="intro">Each player's game runs a Noodler client. The clients talk to one Noodler server over UDP, and the server passes messages between players in the same room.</p>
+    <div class="sh">
+      <div class="label reveal"><b>[03]</b> how it works</div>
+      <div>
+        <h2 class="reveal">Players connect to your server and meet in rooms.</h2>
+        <p class="intro reveal">Each player's game runs a Noodler client. The clients talk to one Noodler server over UDP, and the server passes messages between players in the same room.</p>
+      </div>
     </div>
-    <div class="diagram reveal" role="img" aria-label="Diagram: three game clients connect over UDP to a Noodler server. The server has two rooms, lobby and arena, and runs on your PC, a VPS, Docker, or Edgegap.">
+    <div class="diagram reveal" role="img" aria-label="Diagram: three game clients connect over UDP to a Noodler server with two rooms, arena and lobby. The server runs on your PC, a VPS, Docker, or Edgegap.">
       <svg viewBox="0 0 980 360" fill="none">
-        <!-- clients -->
-        <g>
-          <rect class="d-box" x="10" y="30" width="190" height="72" rx="12"/>
-          <text class="d-t" x="30" y="61">Ada's game</text><text class="d-s" x="30" y="82">Unity · Noodler client</text>
-          <rect class="d-box" x="10" y="144" width="190" height="72" rx="12"/>
-          <text class="d-t" x="30" y="175">Bo's game</text><text class="d-s" x="30" y="196">Godot · Noodler client</text>
-          <rect class="d-box" x="10" y="258" width="190" height="72" rx="12"/>
-          <text class="d-t" x="30" y="289">Cy's game</text><text class="d-s" x="30" y="310">Your engine · C API</text>
-        </g>
-        <!-- links -->
+        <rect class="d-box" x="10" y="30" width="190" height="72" rx="12"/>
+        <text class="d-s d-mono" x="30" y="56">CLIENT 01</text><text class="d-t" x="30" y="80">Ada · Unity</text>
+        <rect class="d-box" x="10" y="144" width="190" height="72" rx="12"/>
+        <text class="d-s d-mono" x="30" y="170">CLIENT 02</text><text class="d-t" x="30" y="194">Bo · Godot</text>
+        <rect class="d-box" x="10" y="258" width="190" height="72" rx="12"/>
+        <text class="d-s d-mono" x="30" y="284">CLIENT 03</text><text class="d-t" x="30" y="308">Cy · C API</text>
         <path id="l1" class="d-line" d="M200 66 C 290 66, 300 150, 392 150"/>
         <path id="l2" class="d-line" d="M200 180 L 392 180"/>
         <path id="l3" class="d-line" d="M200 294 C 290 294, 300 210, 392 210"/>
-        <text class="d-s" x="252" y="170">UDP</text>
+        <text class="d-s d-mono" x="270" y="172">UDP</text>
         <g class="d-anim">
-          <circle class="d-dot" r="5"><animateMotion dur="2.4s" repeatCount="indefinite"><mpath href="#l1"/></animateMotion></circle>
-          <circle class="d-dot2" r="5"><animateMotion dur="2.4s" begin="1.2s" repeatCount="indefinite" keyPoints="1;0" keyTimes="0;1" calcMode="linear"><mpath href="#l2"/></animateMotion></circle>
-          <circle class="d-dot" r="5"><animateMotion dur="2.4s" begin=".6s" repeatCount="indefinite"><mpath href="#l3"/></animateMotion></circle>
-          <circle class="d-dot2" r="5"><animateMotion dur="2.4s" begin="1.8s" repeatCount="indefinite" keyPoints="1;0" keyTimes="0;1" calcMode="linear"><mpath href="#l1"/></animateMotion></circle>
+          <circle class="d-dot" r="4.5"><animateMotion dur="2.4s" repeatCount="indefinite"><mpath href="#l1"/></animateMotion></circle>
+          <circle class="d-dot" r="4.5"><animateMotion dur="2.4s" begin="1.2s" repeatCount="indefinite" keyPoints="1;0" keyTimes="0;1" calcMode="linear"><mpath href="#l2"/></animateMotion></circle>
+          <circle class="d-dot" r="4.5"><animateMotion dur="2.4s" begin=".6s" repeatCount="indefinite"><mpath href="#l3"/></animateMotion></circle>
+          <circle class="d-dot" r="4.5"><animateMotion dur="2.4s" begin="1.8s" repeatCount="indefinite" keyPoints="1;0" keyTimes="0;1" calcMode="linear"><mpath href="#l1"/></animateMotion></circle>
         </g>
-        <!-- server -->
-        <rect class="d-server" x="392" y="20" width="330" height="320" rx="18" stroke-width="2"/>
-        <text class="d-t" x="416" y="54" style="font-size:16px">Your Noodler server</text>
-        <text class="d-s" x="416" y="75">server.toml · admin API · your hooks</text>
+        <rect class="d-srv" x="392" y="20" width="330" height="320" rx="18"/>
+        <circle cx="700" cy="44" r="5" fill="var(--signal)"/>
+        <text class="d-si d-mono" x="416" y="50">NOODLER SERVER</text>
+        <text class="d-ti" x="416" y="74" style="font-size:16px">my-game · :7777</text>
         <rect class="d-room" x="416" y="96" width="282" height="104" rx="12"/>
-        <text class="d-t" x="434" y="124">room "arena"</text>
-        <text class="d-s" x="434" y="146">players: Ada (host), Bo</text>
-        <text class="d-s" x="434" y="166">props: map = "forest"</text>
-        <text class="d-s" x="434" y="186">events relayed between them</text>
+        <text class="d-ti" x="434" y="124">room "arena"</text>
+        <text class="d-si" x="434" y="146">players: Ada (host), Bo</text>
+        <text class="d-si" x="434" y="166">props: map = "forest"</text>
+        <text class="d-si" x="434" y="186">events relayed between them</text>
         <rect class="d-room" x="416" y="216" width="282" height="100" rx="12"/>
-        <text class="d-t" x="434" y="244">room "lobby"</text>
-        <text class="d-s" x="434" y="266">players: Cy (host)</text>
-        <text class="d-s" x="434" y="286">max 16 players</text>
-        <!-- runs on -->
-        <path class="d-line" d="M722 180 L 770 180" stroke-dasharray="4 5"/>
+        <text class="d-ti" x="434" y="244">room "lobby"</text>
+        <text class="d-si" x="434" y="266">players: Cy (host)</text>
+        <text class="d-si" x="434" y="286">max 16 players</text>
+        <path class="d-line" d="M722 180 L 770 180" stroke-dasharray="3 5"/>
         <rect class="d-box" x="770" y="62" width="200" height="236" rx="14"/>
-        <text class="d-t" x="790" y="94">Runs on</text>
-        <text class="d-s" x="790" y="126" style="font-size:13px">• your own PC</text>
-        <text class="d-s" x="790" y="154" style="font-size:13px">• a VPS or dedicated box</text>
-        <text class="d-s" x="790" y="182" style="font-size:13px">• Docker / Kubernetes</text>
-        <text class="d-s" x="790" y="210" style="font-size:13px">• Edgegap</text>
-        <text class="d-s" x="790" y="238" style="font-size:13px">• Noodler Cloud (later)</text>
-        <text class="d-s" x="790" y="276" style="font-size:12px;font-weight:600;fill:var(--green)">You pay your host, not us.</text>
+        <text class="d-s d-mono" x="790" y="92">RUNS ON</text>
+        <text class="d-t" x="790" y="126" style="font-weight:500;font-size:13.5px">Your own PC</text>
+        <text class="d-t" x="790" y="154" style="font-weight:500;font-size:13.5px">A VPS</text>
+        <text class="d-t" x="790" y="182" style="font-weight:500;font-size:13.5px">Docker / Kubernetes</text>
+        <text class="d-t" x="790" y="210" style="font-weight:500;font-size:13.5px">Edgegap</text>
+        <text class="d-s" x="790" y="238" style="font-size:13.5px">Noodler Cloud (later)</text>
+        <text class="d-mono" x="790" y="276" style="fill:var(--ok)">YOU PAY YOUR HOST</text>
       </svg>
     </div>
-    <div class="steps3">
-      <div class="reveal"><span class="n">1</span><div><h4>Connect</h4><p>The client sends a hello and gets back a player id and a session, so no one can fake being you.</p></div></div>
-      <div class="reveal"><span class="n">2</span><div><h4>Join a room</h4><p>Ask for a room by name. Noodler joins you, or makes it if it doesn't exist, and tells you who's already there.</p></div></div>
-      <div class="reveal"><span class="n">3</span><div><h4>Send events</h4><p>Send small messages with a number (the code) and some bytes. Noodler delivers them to the right players.</p></div></div>
+    <div class="steps">
+      <div class="reveal"><span class="n dotm">01</span><h3>Connect</h3><p>The client says hello and gets back a player id and a session, so no one can pretend to be you.</p></div>
+      <div class="reveal"><span class="n dotm">02</span><h3>Join a room</h3><p>Ask for a room by name. Noodler joins you, or makes the room if it doesn't exist, and tells you who's already there.</p></div>
+      <div class="reveal"><span class="n dotm">03</span><h3>Send events</h3><p>Send small messages: a number (the code) and some bytes. Noodler delivers them to the right players.</p></div>
     </div>
   </div>
 </section>
 
-<section class="alt" id="fit">
-  <div class="wrap fit-wrap">
-    <div>
-      <div class="head reveal" style="margin-bottom:32px">
-        <div class="kicker">Where it fits</div>
-        <h2 class="h2">Noodler is the networking. Your host is the hardware.</h2>
-      </div>
-      <div class="stack">
-        <div class="layer reveal"><span class="lname">Your game</span><div><h3>Gameplay, art, rules</h3><p>Decides what to send and what it means.</p></div><span class="who">You</span></div>
-        <div class="layer me reveal"><span class="lname">Networking</span><div><h3>Connections, rooms, delivery</h3><p>The client library and the dedicated server.</p></div><span class="who">Noodler</span></div>
-        <div class="layer reveal"><span class="lname">Hosting</span><div><h3>Machines that run the server</h3><p>Your PC, a VPS, a container platform, Edgegap.</p></div><span class="who">Any host</span></div>
+<section id="fit">
+  <div class="wrap">
+    <div class="sh">
+      <div class="label reveal"><b>[04]</b> where it fits</div>
+      <div>
+        <h2 class="reveal">Noodler is the networking. Your host is the hardware.</h2>
+        <p class="intro reveal">Many multiplayer services bundle the networking and the hosting together, and bill for both, usually per concurrent player. Noodler keeps them separate.</p>
       </div>
     </div>
-    <div class="fit-note reveal">
-      <p>Many multiplayer services bundle the networking and the hosting together and bill you for both, usually per concurrent player.</p>
-      <p><strong>Noodler splits them.</strong> The networking is free and open source. You pick the hosting, and you can switch any time without touching your game code.</p>
-      <p>That's why Noodler pairs well with hosting platforms like Edgegap. They run the servers close to your players, and Noodler is what runs inside them.</p>
+    <div class="fit">
+      <div class="layers">
+        <div class="layer reveal"><span class="k">Your game</span><div><h3>Gameplay, art, rules</h3><p>Decides what to send and what it means.</p></div><span class="who">you</span></div>
+        <div class="layer me reveal"><span class="k">Networking</span><div><h3>Connections, rooms, delivery</h3><p>The client library and the dedicated server.</p></div><span class="who">● noodler</span></div>
+        <div class="layer reveal"><span class="k">Hosting</span><div><h3>Machines that run the server</h3><p>Your PC, a VPS, a container platform, Edgegap.</p></div><span class="who">any host</span></div>
+      </div>
+      <div class="card prose reveal">
+        <p><strong>The networking is free and open source.</strong> You pick the hosting, and you can switch any time without touching your game code.</p>
+        <p>That's why Noodler pairs well with hosting platforms like Edgegap. They run servers close to your players, and Noodler is what runs inside them.</p>
+      </div>
     </div>
   </div>
 </section>
 
-<section id="teams">
+<section id="parts">
   <div class="wrap">
-    <div class="head center reveal">
-      <div class="kicker">Who it's for</div>
-      <h2 class="h2">Made for small teams first.</h2>
-    </div>
-    <div class="teams">
-      <div class="team reveal"><div class="who">Solo &amp; indie</div><h3>Ship multiplayer without a server team.</h3><p>Run the server on your own PC while you build, and put the same thing online when you launch. Success won't send you a per-player bill.</p><a href="#code">See the code →</a></div>
-      <div class="team reveal"><div class="who">Studios</div><h3>Own your stack.</h3><p>Self-host, pick your provider, and read every line of the networking. Add authoritative logic with server hooks when you need it.</p><a href="#hosting">Hosting options →</a></div>
-      <div class="team reveal"><div class="who">Engine makers</div><h3>Plug in through C.</h3><p>One header, one library, and a documented wire format. Add Noodler to an engine that isn't Unity or Godot, or write a client in any language.</p><a href="https://github.com/NoodlerMultiplayer/noodler-core/blob/main/PROTOCOL.md">Read the protocol →</a></div>
-    </div>
-  </div>
-</section>
-
-<section class="alt" id="parts">
-  <div class="wrap">
-    <div class="head center reveal">
-      <div class="kicker">Three parts</div>
-      <h2 class="h2">Core is free. Everything else is optional.</h2>
-      <p class="intro">Noodler comes in three pieces. You can ship a whole game with just the first one.</p>
+    <div class="sh">
+      <div class="label reveal"><b>[05]</b> three parts</div>
+      <div>
+        <h2 class="reveal">Core is free. Everything else is optional.</h2>
+        <p class="intro reveal">You can ship a whole game with just the first one.</p>
+      </div>
     </div>
     <div class="parts">
-      <article class="part star reveal">
-        <div class="top"><span class="ico" style="background:var(--green-soft);color:var(--green)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2l9 5v10l-9 5-9-5V7z"/><path d="M3 7l9 5 9-5M12 12v10"/></svg></span><span class="pill p-green">Available now</span></div>
+      <article class="part core reveal">
+        <div class="row"><span class="big dotm">01</span><span class="st ok">available</span></div>
         <h3>Noodler Core</h3>
         <p>The networking engine, the dedicated server, and the <code>noodler</code> command.</p>
-        <ul><li>Reliable and unreliable UDP</li><li>Rooms, events, properties, host migration</li><li>Server hooks for your own game logic</li><li>Admin API and CLI</li><li>C API for any engine</li></ul>
+        <ul><li>Reliable and unreliable UDP</li><li>Rooms, events, properties, host migration</li><li>Server hooks for your own logic</li><li>Admin API, CLI, and C API</li></ul>
         <div class="foot"><b>Free</b> · open source (MIT)</div>
       </article>
       <article class="part reveal">
-        <div class="top"><span class="ico" style="background:var(--blue-soft);color:var(--blue)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 18l6-6-6-6M8 6l-6 6 6 6"/></svg></span><span class="pill p-blue">In development</span></div>
+        <div class="row"><span class="big dotm">02</span><span class="st wip">in development</span></div>
         <h3>Noodler SDK</h3>
         <p>Engine plugins that make Core feel native inside your editor.</p>
         <ul><li>Modularity, Unity, and Godot</li><li>Built on the Core C API</li><li>Helpers for syncing and smoothing movement</li><li>Local test servers from the editor</li></ul>
         <div class="foot"><b>Closed source</b> · details when it ships</div>
       </article>
       <article class="part reveal">
-        <div class="top"><span class="ico" style="background:var(--violet-soft);color:var(--violet)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17.5 19a4.5 4.5 0 100-9 6 6 0 00-11.6 1.8A4 4 0 006.5 19z"/></svg></span><span class="pill p-violet">Planned</span></div>
+        <div class="row"><span class="big dotm">03</span><span class="st" style="color:var(--muted)">planned</span></div>
         <h3>Noodler Cloud</h3>
         <p>Managed servers, for when you'd rather not run your own.</p>
         <ul><li>We run the servers for you</li><li>Pick regions, scale up and down</li><li>Pay for server time, never per player</li><li>Always optional</li></ul>
-        <div class="foot"><b>Paid</b> · the only thing we'll charge for</div>
+        <div class="foot"><b>Paid</b> · the only thing we charge for</div>
       </article>
     </div>
   </div>
@@ -544,69 +513,44 @@ footer a{text-decoration:none}footer a:hover{color:var(--ink)}
 
 <section id="concepts">
   <div class="wrap">
-    <div class="head center reveal">
-      <div class="kicker">Concepts</div>
-      <h2 class="h2">Six ideas, and you know all of Noodler.</h2>
-      <p class="intro">The whole API is built from a few simple pieces. Learn these and the code will read like plain English.</p>
+    <div class="sh">
+      <div class="label reveal"><b>[06]</b> concepts</div>
+      <div>
+        <h2 class="reveal">Six ideas, and you know all of Noodler.</h2>
+        <p class="intro reveal">The whole API is built from a few simple pieces.</p>
+      </div>
     </div>
-    <div class="concepts">
-      <div class="concept reveal">
-        <h3>Players <span class="k">PlayerId</span></h3>
-        <p>Everyone who connects gets a number, starting at 1. Player <code>0</code> always means the server itself, so you can tell when a message came from your server logic rather than another player.</p>
-      </div>
-      <div class="concept reveal">
-        <h3>Rooms <span class="k">join_or_create</span></h3>
-        <p>A room is a group of players who can hear each other, like a match, a lobby, or a world shard. Rooms have a name and a size limit, and can be hidden from the room list. Empty rooms clean themselves up after a while.</p>
-      </div>
-      <div class="concept reveal">
-        <h3>Events <span class="k">send</span></h3>
-        <p>An event is a <b>code</b> (a number you pick, like <code>1</code> for "jump") plus any bytes you want. You choose who gets it:</p>
-        <table class="mini">
-          <tr><td><code>Target::Others</code></td><td>everyone in the room but you</td></tr>
-          <tr><td><code>Target::All</code></td><td>everyone, including you</td></tr>
-          <tr><td><code>Target::Host</code></td><td>only the room's host</td></tr>
-          <tr><td><code>Target::Player(id)</code></td><td>one specific player</td></tr>
-          <tr><td><code>Target::Server</code></td><td>only your server logic</td></tr>
-        </table>
-      </div>
-      <div class="concept reveal">
-        <h3>Reliable or not <span class="k">reliable: bool</span></h3>
-        <p>Every send picks how much it cares about arriving.</p>
-        <div class="vs">
-          <div><b>Reliable</b>Arrives once, in order, even if packets get lost. Use for chat, pickups, scores.</div>
-          <div><b>Unreliable</b>Fastest, may be dropped. Use for positions that get replaced every tick anyway.</div>
-        </div>
-      </div>
-      <div class="concept reveal">
-        <h3>Room properties <span class="k">set_prop</span></h3>
-        <p>Shared values stored on the room, like the map, the game mode, or the round timer. When one changes, everyone in the room is told. Players who join later get the current values straight away.</p>
-      </div>
-      <div class="concept reveal">
-        <h3>Host &amp; hooks <span class="k">Hooks</span></h3>
-        <p>Each room has a <b>host</b>, the player who has been there longest. If they leave, the next player takes over. You can use the host to run small bits of shared logic.</p>
-        <p>For logic players can't tamper with, write <b>hooks</b> that run on the server: check who may join, react to <code>Target::Server</code> events, and run code every tick.</p>
-      </div>
+    <div class="concepts reveal">
+      <div class="concept"><div class="top"><span class="num">01</span><code>PlayerId</code></div><h3>Players</h3><p>Everyone who connects gets a number, starting at 1. Player <code>0</code> always means the server, so you can tell when a message came from your server logic.</p></div>
+      <div class="concept"><div class="top"><span class="num">02</span><code>join_or_create</code></div><h3>Rooms</h3><p>A group of players who can hear each other, like a match, a lobby, or a shard. Rooms have a name and a size limit, can be hidden, and clean up after they empty.</p></div>
+      <div class="concept"><div class="top"><span class="num">03</span><code>send</code></div><h3>Events</h3><p>A <b>code</b> (a number you pick, like 1 for "jump") plus any bytes. You choose who gets it:</p>
+        <table class="tgt"><tr><td><code>Others</code></td><td>everyone but you</td></tr><tr><td><code>All</code></td><td>everyone, you too</td></tr><tr><td><code>Host</code></td><td>the room's host</td></tr><tr><td><code>Player(id)</code></td><td>one player</td></tr><tr><td><code>Server</code></td><td>your server logic</td></tr></table></div>
+      <div class="concept"><div class="top"><span class="num">04</span><code>reliable</code></div><h3>Reliable or not</h3><p><b>Reliable</b> arrives once and in order, even if packets get lost. Use it for chat, pickups, and scores.</p><p><b>Unreliable</b> is faster but may be dropped. Use it for positions that get replaced every tick anyway.</p></div>
+      <div class="concept"><div class="top"><span class="num">05</span><code>set_prop</code></div><h3>Room properties</h3><p>Shared values on the room, like the map, the mode, or a timer. When one changes, everyone in the room is told. Players who join late get the current values right away.</p></div>
+      <div class="concept"><div class="top"><span class="num">06</span><code>Hooks</code></div><h3>Host &amp; hooks</h3><p>Each room's <b>host</b> is whoever has been there longest, and the next player takes over if they leave. For logic players can't tamper with, write <b>hooks</b> that run on the server.</p></div>
     </div>
   </div>
 </section>
 
-<section class="alt" id="code">
+<section id="code">
   <div class="wrap">
-    <div class="head reveal" id="start">
-      <div class="kicker">Code</div>
-      <h2 class="h2">What it actually looks like.</h2>
-      <p class="intro">These are real examples from Noodler Core. The client is poll-driven: call <code>update()</code> once per frame and read the events, with no threads and no async runtime.</p>
-    </div>
-    <div class="code-wrap reveal">
-      <div class="tablist" role="tablist" aria-label="Code examples">
-        <button class="tab" role="tab" aria-selected="true" data-tab="toml"><b>1 · Configure a server</b><span>One server.toml file</span></button>
-        <button class="tab" role="tab" aria-selected="false" data-tab="rust"><b>2 · Connect from Rust</b><span>Join a room, send events</span></button>
-        <button class="tab" role="tab" aria-selected="false" data-tab="c"><b>3 · Connect from C</b><span>For custom engines</span></button>
-        <button class="tab" role="tab" aria-selected="false" data-tab="hooks"><b>4 · Server logic</b><span>Hooks that run on the server</span></button>
-        <button class="tab" role="tab" aria-selected="false" data-tab="admin"><b>5 · Manage it</b><span>CLI and admin API</span></button>
+    <div class="sh">
+      <div class="label reveal"><b>[07]</b> code</div>
+      <div>
+        <h2 class="reveal">What it actually looks like.</h2>
+        <p class="intro reveal">These are real examples from Noodler Core. Call <code>update()</code> once per frame and read the events, with no threads and no async runtime.</p>
       </div>
-      <div class="editor" role="tabpanel">
-        <div class="editor-bar"><span id="fname">server.toml</span><button class="copy" id="copy">Copy</button></div>
+    </div>
+    <div class="codebox reveal">
+      <div class="tabs" role="tablist" aria-label="Code examples">
+        <button class="tab" role="tab" aria-selected="true" data-tab="toml"><span class="n">01</span><b>Configure a server</b><span>One server.toml file</span></button>
+        <button class="tab" role="tab" aria-selected="false" data-tab="rust"><span class="n">02</span><b>Connect from Rust</b><span>Join a room, send events</span></button>
+        <button class="tab" role="tab" aria-selected="false" data-tab="c"><span class="n">03</span><b>Connect from C</b><span>For custom engines</span></button>
+        <button class="tab" role="tab" aria-selected="false" data-tab="hooks"><span class="n">04</span><b>Server logic</b><span>Hooks that run on the server</span></button>
+        <button class="tab" role="tab" aria-selected="false" data-tab="admin"><span class="n">05</span><b>Manage it</b><span>CLI and admin API</span></button>
+      </div>
+      <div class="ed" role="tabpanel">
+        <div class="bar"><span id="fname">server.toml</span><button class="copy" id="copy">Copy</button></div>
         <pre id="snippet"></pre>
       </div>
     </div>
@@ -615,76 +559,77 @@ footer a{text-decoration:none}footer a:hover{color:var(--ink)}
 
 <section id="hosting">
   <div class="wrap">
-    <div class="head reveal">
-      <div class="kicker">Hosting</div>
-      <h2 class="h2">Run it wherever you like.</h2>
-      <p class="intro">A Noodler server is a single program. Anything that can run a program and open a UDP port can host it.</p>
+    <div class="sh">
+      <div class="label reveal"><b>[08]</b> hosting</div>
+      <div>
+        <h2 class="reveal">Run it wherever you like.</h2>
+        <p class="intro reveal">A Noodler server is a single program. Anything that can run a program and open a UDP port can host it.</p>
+      </div>
     </div>
     <div class="hosts">
-      <div class="host reveal"><span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/></svg></span><h3>Your own PC</h3><p><code>noodler server run</code>. Great for development, playtests, and LAN games.</p><div class="pay">You pay: <b>nothing</b></div></div>
-      <div class="host reveal"><span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="7" rx="2"/><rect x="3" y="14" width="18" height="7" rx="2"/><path d="M7 6.5h.01M7 17.5h.01"/></svg></span><h3>A VPS</h3><p>Copy the binary and your <code>server.toml</code> to any Linux box and open the port.</p><div class="pay">You pay: <b>your VPS bill</b></div></div>
-      <div class="host reveal"><span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 8l-9-5-9 5 9 5 9-5zM3 8v8l9 5 9-5V8"/></svg></span><h3>Docker</h3><p><code>noodler server docker</code> writes a ready Dockerfile. Settings come in as environment variables.</p><div class="pay">You pay: <b>your container host</b></div></div>
-      <div class="host reveal"><span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 010 18M12 3a14 14 0 000 18"/></svg></span><h3>Edgegap</h3><p>Push the same image, add the port as UDP, and deploy close to your players.</p><div class="pay">You pay: <b>Edgegap only</b></div></div>
+      <div class="host reveal"><div class="label"><b>A</b> local</div><h3>Your own PC</h3><p><code>noodler server run</code>. Great for building, playtests, and LAN games.</p><div class="pay">you pay: <b>nothing</b></div></div>
+      <div class="host reveal"><div class="label"><b>B</b> vps</div><h3>A VPS</h3><p>Copy the binary and your <code>server.toml</code> to any Linux box, then open the port.</p><div class="pay">you pay: <b>your vps</b></div></div>
+      <div class="host reveal"><div class="label"><b>C</b> container</div><h3>Docker</h3><p><code>noodler server docker</code> writes a ready Dockerfile. Settings come in as environment variables.</p><div class="pay">you pay: <b>your container host</b></div></div>
+      <div class="host reveal"><div class="label"><b>D</b> edge</div><h3>Edgegap</h3><p>Push the same image, add the port as UDP, and deploy close to your players.</p><div class="pay">you pay: <b>edgegap only</b></div></div>
     </div>
-    <div class="bill reveal">
-      <div class="big">$0</div>
-      <p><b>What Noodler charges per player, at any size.</b> 10 players or 100,000, the Core is free and has no CCU cap. The only thing we'll ever bill for is Noodler Cloud, and only if you choose to use it.</p>
+    <div class="zero reveal">
+      <div class="dotm">$0</div>
+      <p><b>What Noodler charges per player, at any size.</b> Whether you have 10 players or 100,000, Core is free with no CCU cap. The only thing we'll ever bill for is Noodler Cloud, and only if you choose it.</p>
     </div>
   </div>
 </section>
 
-<section class="alt" id="engines">
+<section id="support">
   <div class="wrap">
-    <div class="head reveal">
-      <div class="kicker">Engines</div>
-      <h2 class="h2">Where you can use it today.</h2>
-      <p class="intro">Here's exactly what works now and what's still being built.</p>
+    <div class="sh">
+      <div class="label reveal"><b>[09]</b> engine support</div>
+      <div>
+        <h2 class="reveal">Where you can use it today.</h2>
+        <p class="intro reveal">Here's exactly what works now and what's still being built.</p>
+      </div>
     </div>
-    <div class="tbl-wrap reveal">
-      <table class="engines">
+    <div class="tbl reveal"><div class="tbl-scroll">
+      <table>
         <thead><tr><th>Engine</th><th>How it connects</th><th>Status</th></tr></thead>
         <tbody>
-          <tr><td>Your own engine (C, C++, anything with a C FFI)</td><td>C API: <code>libnoodler</code> + <code>noodler.h</code></td><td><span class="st st-ok">Available</span></td></tr>
-          <tr><td>Rust</td><td><code>noodler-client</code> crate</td><td><span class="st st-ok">Available</span></td></tr>
-          <tr><td>Modularity</td><td>Noodler SDK plugin</td><td><span class="st st-dev">In development</span></td></tr>
-          <tr><td>Unity</td><td>Noodler SDK plugin</td><td><span class="st st-dev">In development</span></td></tr>
-          <tr><td>Godot</td><td>Noodler SDK plugin</td><td><span class="st st-dev">In development</span></td></tr>
+          <tr><td>Your own engine (C, C++, any C FFI)</td><td><code>libnoodler</code> + <code>noodler.h</code></td><td><span class="st ok">available</span></td></tr>
+          <tr><td>Rust</td><td><code>noodler-client</code> crate</td><td><span class="st ok">available</span></td></tr>
+          <tr><td>Modularity</td><td>Noodler SDK plugin</td><td><span class="st wip">in development</span></td></tr>
+          <tr><td>Unity</td><td>Noodler SDK plugin</td><td><span class="st wip">in development</span></td></tr>
+          <tr><td>Godot</td><td>Noodler SDK plugin</td><td><span class="st wip">in development</span></td></tr>
         </tbody>
       </table>
-    </div>
+    </div></div>
   </div>
 </section>
 
 <section id="faq">
   <div class="wrap">
-    <div class="head center reveal">
-      <div class="kicker">FAQ</div>
-      <h2 class="h2">Good questions.</h2>
+    <div class="sh">
+      <div class="label reveal"><b>[10]</b> faq</div>
+      <h2 class="reveal">Good questions.</h2>
     </div>
     <div class="faq">
-      <div>
-        <details class="reveal"><summary>Is it really free with no player limit?</summary><p>Yes. Noodler Core is MIT-licensed and has no CCU cap or required subscription. When you host the server yourself or with a provider, your only cost is that host.</p></details>
-        <details class="reveal"><summary>What's CCU, and why does it matter?</summary><p>CCU means concurrent users: how many people are online at once. Many multiplayer services charge by it, so your bill grows as your game gets popular. Noodler doesn't.</p></details>
-        <details class="reveal"><summary>Can I use Edgegap or another host?</summary><p>Yes. <code>noodler server docker</code> builds an image that runs anywhere containers run, Edgegap included. Ports, tokens, and names can all be set with environment variables.</p></details>
-        <details class="reveal"><summary>Is the server authoritative?</summary><p>Out of the box it's a relay: it passes events between players without reading them. For cheat-resistant logic, use the server as a Rust library and write hooks that validate and decide things on the server.</p></details>
-      </div>
-      <div>
-        <details class="reveal"><summary>What's open source and what isn't?</summary><p>Noodler Core (networking, server, client, C API, CLI) is open source under MIT. The Noodler SDK engine plugins are closed source. Noodler Cloud will be a paid managed service.</p></details>
-        <details class="reveal"><summary>Is traffic encrypted?</summary><p>Not yet. Sessions use random ids so strangers can't inject packets, but the data itself isn't encrypted. Encryption is on the list; see the README for what's planned.</p></details>
-        <details class="reveal"><summary>Does it do matchmaking?</summary><p>It does join-or-create by room name and room listing today. Skill-based matchmaking isn't built yet, but you can add your own rules with server hooks.</p></details>
-        <details class="reveal"><summary>Can I write a client in another language?</summary><p>Yes. The wire format is fully documented in <code>PROTOCOL.md</code>: a small header, a handful of packet types, and plain little-endian fields.</p></details>
-      </div>
+      <details class="reveal"><summary><span class="n">01</span>Is it really free with no player limit?</summary><p>Yes. Noodler Core is MIT-licensed, with no CCU cap and no required subscription. When you host the server yourself or with a provider, your only cost is that host.</p></details>
+      <details class="reveal"><summary><span class="n">02</span>What's CCU, and why does it matter?</summary><p>CCU means concurrent users: how many people are online at once. Many multiplayer services charge by it, so your bill grows as your game gets popular. Noodler doesn't.</p></details>
+      <details class="reveal"><summary><span class="n">03</span>Can I use Edgegap or another host?</summary><p>Yes. <code>noodler server docker</code> builds an image that runs anywhere containers run, including Edgegap. Ports, tokens, and names can all be set with environment variables.</p></details>
+      <details class="reveal"><summary><span class="n">04</span>Is the server authoritative?</summary><p>Out of the box it's a relay: it passes events between players without reading them. For cheat-resistant logic, use the server as a Rust library and write hooks that check things and make decisions on the server.</p></details>
+      <details class="reveal"><summary><span class="n">05</span>What's open source and what isn't?</summary><p>Noodler Core (networking, server, client, C API, CLI) is open source under MIT. The Noodler SDK engine plugins are closed source. Noodler Cloud will be a paid managed service.</p></details>
+      <details class="reveal"><summary><span class="n">06</span>Is traffic encrypted?</summary><p>Not yet. Random session ids stop strangers from injecting packets, but the data itself isn't encrypted. Encryption is on the roadmap.</p></details>
+      <details class="reveal"><summary><span class="n">07</span>Does it do matchmaking?</summary><p>Today it does join-or-create by room name, and room listing. Skill-based matchmaking isn't built yet, but you can add your own rules with server hooks.</p></details>
+      <details class="reveal"><summary><span class="n">08</span>Can I write a client in another language?</summary><p>Yes. The wire format is documented in <code>PROTOCOL.md</code>: a small header, a handful of packet types, and plain little-endian fields.</p></details>
     </div>
   </div>
 </section>
 
-<section class="end alt">
+<section class="end">
   <div class="wrap reveal">
+    <div class="label"><b>[ end ]</b> start here</div>
     <h2>Start with a server on your own machine.</h2>
-    <p>It takes a minute, costs nothing, and the same server can go live later without changes.</p>
+    <p>It takes a minute and costs nothing, and the same server can go live later without changes.</p>
     <div class="cta">
-      <a class="btn btn-dark" href="https://github.com/NoodlerMultiplayer/noodler-core">Get Noodler Core</a>
-      <a class="btn btn-line" href="https://github.com/NoodlerMultiplayer/noodler-core/blob/main/PROTOCOL.md">Read the protocol</a>
+      <a class="pill solid" href="https://github.com/NoodlerMultiplayer/noodler-core">Get Noodler Core ↗</a>
+      <a class="pill ghost" href="https://github.com/NoodlerMultiplayer/noodler-core/blob/main/PROTOCOL.md">Read the protocol</a>
     </div>
   </div>
 </section>
@@ -693,8 +638,8 @@ footer a{text-decoration:none}footer a:hover{color:var(--ink)}
 
 <footer>
   <div class="wrap">
-    <span>© 2026 Noodler · Core is MIT licensed</span>
-    <nav aria-label="Footer"><a href="#what">What it is</a><a href="#concepts">Concepts</a><a href="#hosting">Hosting</a><a href="https://github.com/NoodlerMultiplayer/noodler-core">GitHub</a></nav>
+    <div class="row"><span>© 2026 noodler · core is mit licensed</span><nav aria-label="Footer"><a href="#what">What</a><a href="#concepts">Concepts</a><a href="#hosting">Hosting</a><a href="https://github.com/NoodlerMultiplayer/noodler-core">GitHub</a></nav></div>
+    <div class="wordmark dotm" aria-hidden="true">noodler<span>.</span></div>
   </div>
 </footer>
 
@@ -703,49 +648,41 @@ footer a{text-decoration:none}footer a:hover{color:var(--ink)}
   const root = document.documentElement;
   try { const t = localStorage.getItem('noodler-theme'); if (t) root.dataset.theme = t; } catch (e) {}
   document.getElementById('theme').addEventListener('click', () => {
-    root.dataset.theme = root.dataset.theme === 'light' ? 'dark' : 'light';
+    const dark = root.dataset.theme ? root.dataset.theme === 'dark' : matchMedia('(prefers-color-scheme: dark)').matches;
+    root.dataset.theme = dark ? 'light' : 'dark';
     try { localStorage.setItem('noodler-theme', root.dataset.theme); } catch (e) {}
   });
 
-  const nav = document.getElementById('nav');
-  const onScroll = () => nav.classList.toggle('scrolled', scrollY > 4);
-  addEventListener('scroll', onScroll, { passive: true }); onScroll();
-
-  // reveal on scroll
   const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); } }), { threshold: .1 });
   document.querySelectorAll('.reveal').forEach(el => io.observe(el));
 
-  // hero terminal types itself out line by line
-  const term = document.getElementById('term');
-  term.querySelectorAll('.line').forEach((l, i) => l.style.animationDelay = (0.35 + i * 0.16) + 's');
-  term.classList.add('play');
+  const dev = document.getElementById('device');
+  dev.querySelectorAll('.ln').forEach((l, i) => l.style.animationDelay = (0.4 + i * 0.15) + 's');
+  dev.classList.add('play');
 
-  // active nav link
   const links = [...document.querySelectorAll('.links a')];
-  const secs = links.map(a => document.querySelector(a.getAttribute('href')));
   const so = new IntersectionObserver(es => es.forEach(e => {
     if (e.isIntersecting) links.forEach(a => a.classList.toggle('on', a.getAttribute('href') === '#' + e.target.id));
   }), { rootMargin: '-45% 0px -50% 0px' });
-  secs.forEach(s => s && so.observe(s));
+  links.forEach(a => { const s = document.querySelector(a.getAttribute('href')); if (s) so.observe(s); });
 
-  // code tabs
   const S = {
-    toml: ['server.toml', `<span class="c"># Made by: noodler server new my-game</span>
-<span class="c"># Missing values use defaults. Typos are errors.</span>
+    toml: ['server.toml', `<span class="c"># made by: noodler server new my-game</span>
+<span class="c"># missing values use defaults. typos are errors.</span>
 
 <span class="t">[server]</span>
 name        = <span class="s">"my-game"</span>
 app         = <span class="s">"my-game"</span>   <span class="c"># clients must match this</span>
-port        = <span class="n">7777</span>
-tick_rate   = <span class="n">60</span>          <span class="c"># updates per second</span>
-max_players = <span class="n">1000</span>        <span class="c"># across all rooms</span>
+port        = <span class="nu">7777</span>
+tick_rate   = <span class="nu">60</span>          <span class="c"># updates per second</span>
+max_players = <span class="nu">1000</span>        <span class="c"># across all rooms</span>
 
 <span class="t">[rooms]</span>
-max_players         = <span class="n">16</span>
-empty_room_ttl_secs = <span class="n">30</span>
+max_players         = <span class="nu">16</span>
+empty_room_ttl_secs = <span class="nu">30</span>
 
 <span class="t">[admin]</span>
-port  = <span class="n">7778</span>
+port  = <span class="nu">7778</span>
 token = <span class="s">""</span>   <span class="c"># or set NOODLER_ADMIN_TOKEN</span>
 
 <span class="t">[hosting]</span>
@@ -753,7 +690,7 @@ provider = <span class="s">"edgegap"</span>   <span class="c"># self, docker, or
     rust: ['main.rs', `<span class="k">use</span> noodler_client::{Client, ClientEvent};
 <span class="k">use</span> noodler_client::proto::{ServerMsg, Target};
 
-<span class="k">const</span> JUMP: <span class="t">u16</span> = <span class="n">1</span>;
+<span class="k">const</span> JUMP: <span class="t">u16</span> = <span class="nu">1</span>;
 
 <span class="k">let mut</span> client = Client::<span class="f">connect</span>(<span class="s">"127.0.0.1:7777"</span>, <span class="s">"my-game"</span>, <span class="s">"Ada"</span>)?;
 
@@ -761,7 +698,7 @@ provider = <span class="s">"edgegap"</span>   <span class="c"># self, docker, or
     client.<span class="f">update</span>(); <span class="c">// once per frame</span>
     <span class="k">while let</span> Some(event) = client.<span class="f">next_event</span>() {
         <span class="k">match</span> event {
-            ClientEvent::Connected { .. } =&gt; client.<span class="f">join_or_create</span>(<span class="s">"arena"</span>, <span class="n">8</span>)?,
+            ClientEvent::Connected { .. } =&gt; client.<span class="f">join_or_create</span>(<span class="s">"arena"</span>, <span class="nu">8</span>)?,
             ClientEvent::Server(ServerMsg::Joined { players, .. }) =&gt; {
                 println!(<span class="s">"in the room with {} players"</span>, players.len());
                 client.<span class="f">send</span>(Target::Others, JUMP, <span class="k">b</span><span class="s">"hi!"</span>, <span class="k">true</span>)?;
@@ -784,11 +721,11 @@ NoodlerEvent ev;
 <span class="k">while</span> (<span class="f">noodler_client_next_event</span>(c, &amp;ev)) {
     <span class="k">switch</span> (ev.kind) {
     <span class="k">case</span> NOODLER_EV_CONNECTED:
-        <span class="f">noodler_client_join_or_create</span>(c, <span class="s">"arena"</span>, <span class="n">8</span>);
+        <span class="f">noodler_client_join_or_create</span>(c, <span class="s">"arena"</span>, <span class="nu">8</span>);
         <span class="k">break</span>;
     <span class="k">case</span> NOODLER_EV_JOINED:
-        <span class="f">noodler_client_send</span>(c, NOODLER_TARGET_OTHERS, <span class="n">0</span>, <span class="n">1</span>,
-                            (<span class="k">const</span> uint8_t *)<span class="s">"hi!"</span>, <span class="n">3</span>, <span class="c">/*reliable*/</span> <span class="n">1</span>);
+        <span class="f">noodler_client_send</span>(c, NOODLER_TARGET_OTHERS, <span class="nu">0</span>, <span class="nu">1</span>,
+                            (<span class="k">const</span> uint8_t *)<span class="s">"hi!"</span>, <span class="nu">3</span>, <span class="c">/*reliable*/</span> <span class="nu">1</span>);
         <span class="k">break</span>;
     <span class="k">case</span> NOODLER_EV_EVENT:
         <span class="f">handle</span>(ev.player_id, ev.code, ev.data, ev.data_len);
@@ -804,17 +741,17 @@ NoodlerEvent ev;
 <span class="k">struct</span> <span class="t">Game</span>;
 
 <span class="k">impl</span> Hooks <span class="k">for</span> Game {
-    <span class="c">// Say no to joins you don't want.</span>
+    <span class="c">// say no to joins you don't want</span>
     <span class="k">fn</span> <span class="f">on_join</span>(&amp;<span class="k">mut</span> self, _: &amp;<span class="k">mut</span> Ctx, _: PlayerId, room: &amp;<span class="t">str</span>) -&gt; Result&lt;(), String&gt; {
         <span class="k">if</span> room.<span class="f">starts_with</span>(<span class="s">"ranked-"</span>) { Err(<span class="s">"ranked is closed"</span>.into()) } <span class="k">else</span> { Ok(()) }
     }
 
-    <span class="c">// Events sent with Target::Server land here, not with other players.</span>
+    <span class="c">// events sent with Target::Server land here</span>
     <span class="k">fn</span> <span class="f">on_server_event</span>(&amp;<span class="k">mut</span> self, ctx: &amp;<span class="k">mut</span> Ctx, from: PlayerId,
                        room: Option&lt;&amp;<span class="t">str</span>&gt;, code: <span class="t">u16</span>, data: &amp;[<span class="t">u8</span>]) {
-        <span class="k">if let</span> (Some(room), <span class="n">1</span>) = (room, code) {
+        <span class="k">if let</span> (Some(room), <span class="nu">1</span>) = (room, code) {
             <span class="c">// check it, then tell everyone (from = 0, the server)</span>
-            ctx.<span class="f">broadcast</span>(room, <span class="n">100</span>, data.<span class="f">to_vec</span>(), <span class="k">true</span>);
+            ctx.<span class="f">broadcast</span>(room, <span class="nu">100</span>, data.<span class="f">to_vec</span>(), <span class="k">true</span>);
         }
     }
 }
@@ -843,7 +780,7 @@ $ curl -H <span class="s">"Authorization: Bearer $TOKEN"</span> \\
 
 <span class="c"># ship it</span>
 $ noodler server docker
-<span class="n">✓</span> wrote ./Dockerfile`]
+<span class="nu">✓</span> wrote ./Dockerfile`]
   };
   const pre = document.getElementById('snippet'), fname = document.getElementById('fname');
   const tabs = [...document.querySelectorAll('.tab')];
