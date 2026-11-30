@@ -343,14 +343,14 @@ footer a{text-decoration:none}footer a:hover{color:var(--ink)}
 <section class="hero" style="padding:0">
   <div class="wrap">
     <div>
-      <div class="label reveal"><b>[ v0.1 ]</b> free &amp; open source multiplayer</div>
+      <div class="label reveal"><b>[ v0.2 ]</b> free, open source &amp; encrypted</div>
       <h1 class="dotm reveal"><span>multiplayer</span><span>servers</span><span>you <span class="sig" style="display:inline">own.</span></span></h1>
       <p class="lede reveal">Noodler is a networking framework for online games. It moves data between players and gives you dedicated servers you can create, configure, host, and manage yourself.</p>
       <div class="cta reveal">
         <a class="pill solid" href="#code">Get started</a>
         <a class="pill ghost" href="#how">How it works</a>
       </div>
-      <div class="ticks reveal"><span>No CCU limits</span><span>No subscription</span><span>MIT licensed</span></div>
+      <div class="ticks reveal"><span>No CCU limits</span><span>Encrypted</span><span>MIT licensed</span></div>
     </div>
     <div class="device reveal" id="device" aria-label="Example terminal session">
       <div class="scr">
@@ -364,10 +364,10 @@ footer a{text-decoration:none}footer a:hover{color:var(--ink)}
 <span class="ln"> </span>
 <span class="ln"><span class="p">$</span> noodler probe 127.0.0.1:7777</span>
 <span class="ln"><span class="ok">✓</span> connected to 127.0.0.1:7777 in 5 ms</span>
-<span class="ln">  rtt ~5.7 ms</span>
+<span class="ln">  encrypted · server key matches pin</span>
 <span class="ln"> </span>
 <span class="ln"><span class="p">$</span> noodler server status</span>
-<span class="ln"><span class="hl">my-game</span> · v0.1.0 · up 2m 14s · 60 Hz</span>
+<span class="ln"><span class="hl">my-game</span> · v0.2.0 · up 2m 14s · 60 Hz</span>
 <span class="ln">players 12/1000 · rooms 3</span></pre>
       </div>
     </div>
@@ -403,7 +403,7 @@ footer a{text-decoration:none}footer a:hover{color:var(--ink)}
       <div class="card reveal">
         <h3>Noodler takes care of</h3>
         <ul class="list">
-          <li><span class="n">01</span><span><b>Connections.</b> Handshakes, sessions, keepalive pings, and timeouts.</span></li>
+          <li><span class="n">01</span><span><b>Connections.</b> Encrypted handshakes, sessions, keepalive pings, and timeouts.</span></li>
           <li><span class="n">02</span><span><b>Delivery.</b> Fast unreliable sends, plus reliable, ordered ones with automatic resends.</span></li>
           <li><span class="n">03</span><span><b>Rooms.</b> Create, join, list, and size limits, plus a new host when the old one leaves.</span></li>
           <li><span class="n">04</span><span><b>Servers.</b> One config file, a CLI, an admin API, and Docker or Edgegap output.</span></li>
@@ -526,7 +526,7 @@ footer a{text-decoration:none}footer a:hover{color:var(--ink)}
         <div class="row"><span class="big dotm">01</span><span class="st ok">available</span></div>
         <h3>Noodler Core</h3>
         <p>The networking engine, the dedicated server, and the <code>noodler</code> command.</p>
-        <ul><li>Reliable and unreliable UDP</li><li>Rooms, events, properties, host migration</li><li>Server hooks for your own logic</li><li>Admin API, CLI, and C API</li></ul>
+        <ul><li>Reliable and unreliable UDP</li><li>Rooms, events, properties, host migration</li><li>Encryption and join tickets</li><li>Server hooks, admin API, CLI, C API</li></ul>
         <div class="foot"><b>Free</b> · open source (MIT)</div>
       </article>
       <article class="part reveal">
@@ -621,7 +621,7 @@ footer a{text-decoration:none}footer a:hover{color:var(--ink)}
       <div class="label reveal"><b>[09]</b> noodlersecure</div>
       <div>
         <h2 class="sec-title dotm reveal">noodler<span>secure</span></h2>
-        <p class="intro reveal">Security for your stuff: your servers, your players, and your keys. Noodler is built so the things that matter never end up in the wrong hands. No software is unhackable, so here's exactly what protects you today and what's coming next.</p>
+        <p class="intro reveal">Security for your stuff: your servers, your players, and your keys. All Noodler traffic is encrypted, and the things that matter never end up in the wrong hands. No software is unhackable, so here's exactly what protects you today and what's coming next.</p>
       </div>
     </div>
 
@@ -630,35 +630,34 @@ footer a{text-decoration:none}footer a:hover{color:var(--ink)}
       <div>
         <h3>API keys in your game build. Ever.</h3>
         <p>Anything you ship inside a game can be dug out by a determined player. So Noodler never asks you to put API keys, admin tokens, or hosting credentials in the client.</p>
-        <p>To connect, your game only needs a server address and an <code>app</code> id. The app id is just a label that keeps other games out, not a password. Your secrets live on the server, in environment variables.</p>
+        <p>To connect, your game needs a server address, the server's <b>public</b> key, and a one-time ticket your backend hands out when the player presses Play. None of those are secrets. Your secrets live on your server and your backend, in environment variables.</p>
       </div>
     </div>
 
     <div class="how-key reveal">
-      <div><div class="label"><b>01</b> game client</div><b>Address + app id</b><p>Nothing secret. Safe to ship even if someone takes the build apart.</p></div>
-      <div><div class="label"><b>02</b> your server</div><b>Admin token, hooks, rules</b><p>Set with <code>NOODLER_ADMIN_TOKEN</code> and kept off players' machines.</p></div>
-      <div><div class="label"><b>03</b> your backend</div><b>Hosting &amp; store API keys</b><p>Edgegap tokens and the like stay where they belong, never in Noodler or the game.</p></div>
+      <div><div class="label"><b>01</b> game client</div><b>Address, server public key, ticket</b><p>Nothing secret. The key is public and the ticket works once, so it's safe even if someone takes the build apart.</p></div>
+      <div><div class="label"><b>02</b> your server</div><b>Identity key, admin token, rules</b><p>Kept in <code>identity.key</code> or environment variables, never on players' machines.</p></div>
+      <div><div class="label"><b>03</b> your backend</div><b>Ticket key &amp; API keys</b><p>The key that signs tickets, plus Edgegap and store tokens. Game servers only get the public half.</p></div>
     </div>
 
     <div class="sec-cols">
       <div class="sec-list now reveal">
         <div class="label"><b>●</b> protecting you today</div>
         <ul>
-          <li><span class="m">✓</span><span><b>Random session per player.</b> Every connection gets a 64-bit session id, and packets without it are dropped, so strangers can't speak for your players.</span></li>
-          <li><span class="m">✓</span><span><b>No amplification.</b> Connect requests are padded, so your server never replies with more data than it received and can't be used to flood someone else.</span></li>
-          <li><span class="m">✓</span><span><b>Locked-down admin.</b> The admin API only listens on your own machine. To open it up you must set a token, and the token check takes the same time whether a guess is close or not.</span></li>
-          <li><span class="m">✓</span><span><b>Strict limits.</b> Names, rooms, properties, and messages all have hard size caps. Malformed packets are ignored, never trusted.</span></li>
-          <li><span class="m">✓</span><span><b>Server-side checks.</b> Hooks let your server approve joins and validate actions, so players can't just claim they won.</span></li>
-          <li><span class="m">✓</span><span><b>Open source.</b> Anyone can read and audit every line of the networking.</span></li>
+          <li><span class="m">✓</span><span><b>Everything is encrypted.</b> Every packet after the handshake is sealed with ChaCha20-Poly1305, using fresh keys for each connection. Snoopers on the network see noise.</span></li>
+          <li><span class="m">✓</span><span><b>Your server can't be faked.</b> Each server signs its handshake with its own identity key. Games that pin that public key refuse impostors.</span></li>
+          <li><span class="m">✓</span><span><b>Join tickets.</b> Your backend signs a short-lived, one-time ticket, and the server checks it with only the public key. A hacked server can't make tickets, and a ticket can lock the player's name, account, and room.</span></li>
+          <li><span class="m">✓</span><span><b>Tamper and replay proof.</b> Changed, forged, or replayed packets are thrown away, and strangers can't speak for your players.</span></li>
+          <li><span class="m">✓</span><span><b>Locked-down admin.</b> The admin API only listens on your own machine unless you set a token. Keys and tokens never get baked into Docker images.</span></li>
+          <li><span class="m">✓</span><span><b>Strict limits and server checks.</b> Every size is capped, malformed packets are ignored, and hooks let your server validate what players do.</span></li>
         </ul>
       </div>
       <div class="sec-list next reveal">
         <div class="label"><b>○</b> coming next</div>
         <ul>
-          <li><span class="m">→</span><span><b>Encrypted traffic.</b> Game data is not encrypted yet. This is the top security item on the roadmap.</span></li>
-          <li><span class="m">→</span><span><b>Join tickets.</b> Your backend signs a short-lived ticket and the server checks it. Players prove who they are without any key ever leaving your backend.</span></li>
           <li><span class="m">→</span><span><b>Connection rate limits.</b> Throttle addresses that hammer the server with connect attempts.</span></li>
-          <li><span class="m">→</span><span><b>Independent security review</b> before Noodler Core 1.0.</span></li>
+          <li><span class="m">→</span><span><b>Key rotation tools.</b> Swap identity and ticket keys without downtime. Today you rotate them by hand.</span></li>
+          <li><span class="m">→</span><span><b>Independent security review</b> before Noodler Core 1.0. Until then, the crypto is built on well-known libraries but hasn't been audited.</span></li>
         </ul>
       </div>
     </div>
@@ -702,7 +701,7 @@ footer a{text-decoration:none}footer a:hover{color:var(--ink)}
       <details class="reveal"><summary><span class="n">03</span>Can I use Edgegap or another host?</summary><p>Yes. <code>noodler server docker</code> builds an image that runs anywhere containers run, including Edgegap. Ports, tokens, and names can all be set with environment variables.</p></details>
       <details class="reveal"><summary><span class="n">04</span>Is the server authoritative?</summary><p>Out of the box it's a relay: it passes events between players without reading them. For cheat-resistant logic, use the server as a Rust library and write hooks that check things and make decisions on the server.</p></details>
       <details class="reveal"><summary><span class="n">05</span>What's open source and what isn't?</summary><p>Noodler Core (networking, server, client, C API, CLI) is open source under MIT. The Noodler SDK engine plugins are closed source. Noodler Cloud will be a paid managed service.</p></details>
-      <details class="reveal"><summary><span class="n">06</span>Is traffic encrypted?</summary><p>Not yet. Random session ids stop strangers from injecting packets, but the data itself isn't encrypted. Encryption is the top item on the NoodlerSecure roadmap. Either way, never put API keys in your game; Noodler is designed so you don't have to.</p></details>
+      <details class="reveal"><summary><span class="n">06</span>Is traffic encrypted?</summary><p>Yes. Since Core 0.2, everything after the handshake is encrypted with fresh keys for each connection, and there's no way to turn it off. Pin your server's public key in the game so nobody can impersonate it, and never put API keys in the game. Noodler is designed so you don't have to.</p></details>
       <details class="reveal"><summary><span class="n">07</span>Does it do matchmaking?</summary><p>Today it does join-or-create by room name, and room listing. Skill-based matchmaking isn't built yet, but you can add your own rules with server hooks.</p></details>
       <details class="reveal"><summary><span class="n">08</span>Can I write a client in another language?</summary><p>Yes. The wire format is documented in <code>PROTOCOL.md</code>: a small header, a handful of packet types, and plain little-endian fields.</p></details>
     </div>
@@ -774,12 +773,18 @@ token = <span class="s">""</span>   <span class="c"># or set NOODLER_ADMIN_TOKEN
 
 <span class="t">[hosting]</span>
 provider = <span class="s">"edgegap"</span>   <span class="c"># self, docker, or edgegap</span>`],
-    rust: ['main.rs', `<span class="k">use</span> noodler_client::{Client, ClientEvent};
-<span class="k">use</span> noodler_client::proto::{ServerMsg, Target};
+    rust: ['main.rs', `<span class="k">use</span> noodler_client::{Client, ClientEvent, ConnectOptions};
+<span class="k">use</span> noodler_client::proto::{crypto, ServerMsg, Target};
 
 <span class="k">const</span> JUMP: <span class="t">u16</span> = <span class="nu">1</span>;
 
-<span class="k">let mut</span> client = Client::<span class="f">connect</span>(<span class="s">"127.0.0.1:7777"</span>, <span class="s">"my-game"</span>, <span class="s">"Ada"</span>)?;
+<span class="c">// key + ticket come from your backend; neither is a secret</span>
+<span class="k">let mut</span> client = Client::<span class="f">connect_with</span>(<span class="s">"play.mygame.gg:7777"</span>, ConnectOptions {
+    app: <span class="s">"my-game"</span>.into(),
+    name: <span class="s">"Ada"</span>.into(),
+    server_key: crypto::<span class="f">decode_key32</span>(&amp;server_key),   <span class="c">// refuse impostors</span>
+    ticket: Some(ticket),                           <span class="c">// one-time join pass</span>
+})?;
 
 <span class="k">loop</span> {
     client.<span class="f">update</span>(); <span class="c">// once per frame</span>
@@ -800,7 +805,9 @@ provider = <span class="s">"edgegap"</span>   <span class="c"># self, docker, or
 }`],
     c: ['hello.c', `<span class="k">#include</span> <span class="s">"noodler.h"</span>
 
-NoodlerClient *c = <span class="f">noodler_client_connect</span>(<span class="s">"127.0.0.1:7777"</span>, <span class="s">"my-game"</span>, <span class="s">"Cy"</span>);
+<span class="c">/* encrypted; pins the server key, logs in with a ticket */</span>
+NoodlerClient *c = <span class="f">noodler_client_connect_ex</span>(<span class="s">"play.mygame.gg:7777"</span>, <span class="s">"my-game"</span>, <span class="s">"Cy"</span>,
+                                             ticket, server_key);
 
 <span class="c">/* every frame */</span>
 <span class="f">noodler_client_update</span>(c);
@@ -864,6 +871,10 @@ $ noodler server stop
 <span class="c"># or call the admin API from your own tools</span>
 $ curl -H <span class="s">"Authorization: Bearer $TOKEN"</span> \\
        http://127.0.0.1:7778/status
+
+<span class="c"># sign join tickets on your backend</span>
+$ noodler ticket issue --sub user-42 --name Ada --ttl 60
+nt1.eyJ2IjoxLCJzdWIiOiJ1c2VyLTQyIi…
 
 <span class="c"># ship it</span>
 $ noodler server docker
